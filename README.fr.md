@@ -87,6 +87,7 @@ Ensuite :
 
 - **Le HTTPS**, indispensable dès que d'autres personnes utilisent l'instance : [docs/fr/https.md](docs/fr/https.md)
 - **Les sauvegardes et les mises à jour** : [docs/fr/backup.md](docs/fr/backup.md)
+- **L'hébergement sur Azure** (gratuit un an avec Azure for Students) : [docs/fr/azure.md](docs/fr/azure.md)
 - **Tous les réglages, et travailler sur Mura lui-même** : [docs/fr/setup.md](docs/fr/setup.md)
 
 ## 🏗️ Architecture

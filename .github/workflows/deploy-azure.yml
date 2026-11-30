@@ -1,0 +1,106 @@
+name: Deploy - Azure
+
+# Builds the backend and frontend images, pushes them to the GitHub Container
+# Registry and starts them on the server. Run by hand from the Actions tab
+# ("Run workflow"); see docs/en/azure.md for the setup it needs.
+# To deploy on every push to main as well, add under "on":
+#   push:
+#     branches: [main]
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-azure
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  # Image names must be lowercase.
+  IMAGE_OWNER: ${{ github.repository_owner }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        component: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lowercase the image owner
+        run: echo "IMAGE_OWNER=${IMAGE_OWNER,,}" >> "$GITHUB_ENV"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: ./${{ matrix.component }}
+          push: true
+          tags: |
+            ghcr.io/${{ env.IMAGE_OWNER }}/mura-${{ matrix.component }}:latest
+            ghcr.io/${{ env.IMAGE_OWNER }}/mura-${{ matrix.component }}:${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.component }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.component }}
+          # Read by the frontend only, baked into its pages: who runs this
+          # instance, for its legal pages. Set them as repository variables.
+          build-args: |
+            VITE_LEGAL_PUBLISHER_NAME=${{ vars.VITE_LEGAL_PUBLISHER_NAME }}
+            VITE_LEGAL_PUBLISHER_ADDRESS=${{ vars.VITE_LEGAL_PUBLISHER_ADDRESS }}
+            VITE_LEGAL_CONTACT_EMAIL=${{ vars.VITE_LEGAL_CONTACT_EMAIL }}
+            VITE_LEGAL_PUBLICATION_DIRECTOR=${{ vars.VITE_LEGAL_PUBLICATION_DIRECTOR }}
+            VITE_LEGAL_HOST_NAME=${{ vars.VITE_LEGAL_HOST_NAME }}
+            VITE_LEGAL_HOST_ADDRESS=${{ vars.VITE_LEGAL_HOST_ADDRESS }}
+            VITE_LEGAL_HOST_PHONE=${{ vars.VITE_LEGAL_HOST_PHONE }}
+            VITE_LEGAL_PRIVACY_CONTACT=${{ vars.VITE_LEGAL_PRIVACY_CONTACT }}
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the server settings
+        env:
+          HOST: ${{ secrets.AZURE_VM_HOST }}
+          USER: ${{ secrets.AZURE_VM_USER }}
+          KEY: ${{ secrets.AZURE_VM_SSH_KEY }}
+        run: |
+          missing=""
+          [ -n "$HOST" ] || missing="$missing AZURE_VM_HOST"
+          [ -n "$USER" ] || missing="$missing AZURE_VM_USER"
+          [ -n "$KEY" ] || missing="$missing AZURE_VM_SSH_KEY"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secrets:$missing. See docs/en/azure.md."
+            exit 1
+          fi
+
+      - name: Pull and restart on the server
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHA: ${{ github.sha }}
+        with:
+          host: ${{ secrets.AZURE_VM_HOST }}
+          username: ${{ secrets.AZURE_VM_USER }}
+          key: ${{ secrets.AZURE_VM_SSH_KEY }}
+          envs: GHCR_USER,GHCR_TOKEN,SHA
+          script: |
+            set -e
+            cd /srv/mura
+            git fetch --quiet origin
+            git checkout --quiet --detach "$SHA"
+            echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+            docker compose pull backend frontend
+            docker compose up -d --remove-orphans
+            docker logout ghcr.io
+            docker image prune -f
+            docker compose ps

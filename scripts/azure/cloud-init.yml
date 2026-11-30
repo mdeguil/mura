@@ -1,0 +1,24 @@
+#cloud-config
+# Prepares a fresh Ubuntu server for Mura: Docker, a swap file for the small
+# memory of free-tier machines, security updates, and a copy of the
+# repository in /srv/mura. Pasted into "Custom data" when the virtual machine
+# is created; see docs/en/azure.md.
+package_update: true
+package_upgrade: true
+packages:
+  - ca-certificates
+  - curl
+  - git
+  - unattended-upgrades
+
+swap:
+  filename: /swapfile
+  size: 2G
+
+runcmd:
+  - curl -fsSL https://get.docker.com | sh
+  - systemctl enable --now docker
+  # The administrator account created with the VM is the first user (uid 1000).
+  - usermod -aG docker "$(id -nu 1000)"
+  - git clone https://github.com/mdeguil/mura.git /srv/mura
+  - chown -R 1000:1000 /srv/mura
