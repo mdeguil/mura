@@ -9,6 +9,7 @@ import UserAvatar from '../components/UserAvatar'
 import DeleteAccountDialog from '../components/DeleteAccountDialog'
 import ProjectTypeAdmin from '../components/ProjectTypeAdmin'
 import AdminGroupList from '../components/AdminGroupList'
+import SignupInvitationAdmin from '../components/SignupInvitationAdmin'
 import ErrorMessage from '../components/ErrorMessage'
 import { useApiQuery } from '../hooks/useApiQuery'
 import api from '../services/api'
@@ -22,8 +23,8 @@ type Pending =
 
 /**
  * The administration, at /administration, for administrators only, in
- * three tabs: the accounts with their role and suspension, the groups and
- * the project types. A role change or a suspension is confirmed before it
+ * four tabs: the accounts with their role and suspension, the invitations
+ * to create an account, the project types and the groups. A role change or a suspension is confirmed before it
  * is sent.
  */
 export default function AdminPage() {
@@ -40,7 +41,7 @@ export default function AdminPage() {
     const [error, setError] = useState('')
     const [pending, setPending] = useState<Pending | null>(null)
     const [deleting, setDeleting] = useState<Account | null>(null)
-    const [tab, setTab] = useState<'accounts' | 'types' | 'groups'>('accounts')
+    const [tab, setTab] = useState<'accounts' | 'invitations' | 'types' | 'groups'>('accounts')
 
 
     function replace(account: Account) {
@@ -90,6 +91,7 @@ export default function AdminPage() {
                 <div className="flex items-center gap-1 mt-5 border-b border-border">
                     {([
                         ['accounts', t('admin.tabs.accounts')],
+                        ['invitations', t('admin.tabs.invitations')],
                         ['types', t('admin.tabs.types')],
                         ['groups', t('admin.tabs.groups')],
                     ] as const).map(([key, label]) => (
@@ -110,6 +112,7 @@ export default function AdminPage() {
                 <div className="mt-6">
                 {tab === 'types' && <ProjectTypeAdmin />}
                 {tab === 'groups' && <AdminGroupList />}
+                {tab === 'invitations' && <SignupInvitationAdmin />}
                 {tab === 'accounts' && (
                 <>
 

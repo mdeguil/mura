@@ -50,9 +50,13 @@ server:
 
 mura:
   admin-email: ${MURA_ADMIN_EMAIL:}
+  registration:
+    # "open": anyone can create an account. "invitation": only with a link
+    # an administrator mailed, and the address in MURA_ADMIN_EMAIL.
+    mode: ${MURA_REGISTRATION:open}
   invitations:
-    # How long an invitation stays answerable. Past this it expires and the
-    # project can invite the person again.
+    # How long an invitation stays answerable, to a project or to create an
+    # account. Past this it expires and the person can be invited again.
     lifetime-days: ${INVITATION_LIFETIME_DAYS:14}
   jwt:
     secret: ${JWT_SECRET:}

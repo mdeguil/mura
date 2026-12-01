@@ -122,6 +122,7 @@ Le déploiement est manuel : il ne part pas à chaque `push`, pour ne pas mettre
 
 ## Au quotidien
 
+- **Inscription sur invitation** : dans `/srv/mura/.env`, `MURA_REGISTRATION=invitation`, puis `docker compose up -d backend`. Les invitations s'envoient depuis *Administration > Invitations* ([setup.md](setup.md#inscription-sur-invitation)).
 - **Logs** : `cd /srv/mura && docker compose logs -f backend` (ou `caddy`, `db`).
 - **Mémoire** : `free -h` et `docker stats --no-stream`. Si le swap est très utilisé et que Mura ralentit, la VM est trop petite.
 - **Revenir à une version précédente** : dans `.env`, remplace `MURA_IMAGE_TAG=latest` par l'identifiant du commit voulu, puis `docker compose up -d`.

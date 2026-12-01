@@ -17,6 +17,9 @@ import java.util.Locale;
  * @param email the address, trimmed and lowercased
  * @param password the password, kept exactly as typed; see
  *        {@link StrongPassword}
+ * @param invitation the value of the invitation link the person followed,
+ *        or null; required when registration is by invitation (see
+ *        {@link io.mura.signup.SignupInvitationService#admit})
  */
 public record RegisterRequest(
         @NotBlank(message = "{validation.username.required}")
@@ -34,8 +37,22 @@ public record RegisterRequest(
 
         @NotBlank(message = "{validation.password.required}")
         @StrongPassword
-        String password
+        String password,
+
+        @Size(max = 200, message = "{validation.signup.tokenTooLong}")
+        String invitation
 ) {
+    /**
+     * Creating an account without an invitation.
+     *
+     * @param username the name
+     * @param email the address
+     * @param password the password
+     */
+    public RegisterRequest(String username, String email, String password) {
+        this(username, email, password, null);
+    }
+
     /**
      * Normalises the username and the address. Done here rather than in the
      * service, because this runs at deserialisation and the constraints run

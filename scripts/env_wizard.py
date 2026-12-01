@@ -343,6 +343,7 @@ class Wizard:
         rows = [
             (self.t("row_url"), values["MURA_URL"]),
             (self.t("row_admin"), values["MURA_ADMIN_EMAIL"]),
+            (self.t("row_registration"), self.t("registration_" + values["MURA_REGISTRATION"])),
             (self.t("row_server"), f"{values['MAIL_HOST']}:{values['MAIL_PORT']} ({'SSL' if values['MAIL_SSL'] == 'true' else 'STARTTLS'})"),
             (self.t("row_username"), values["MAIL_USERNAME"]),
             (self.t("row_password"), "••••••••"),
@@ -395,6 +396,9 @@ class Wizard:
             self.t("q_url"), self.t("why_url"), default="http://localhost:5173", check=valid_url
         ).rstrip("/")
         values["MURA_ADMIN_EMAIL"] = self.ask(self.t("q_admin"), self.t("why_admin"), check=valid_email)
+        self.lines(self.t("why_registration"), kind="dim", indent="    ")
+        print()
+        values["MURA_REGISTRATION"] = "invitation" if self.confirm(self.t("q_registration")) else "open"
 
         self.step(2, self.t("step_mail"))
         self.lines(self.t("mail_intro"))

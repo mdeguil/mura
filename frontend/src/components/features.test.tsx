@@ -8,8 +8,9 @@ import DeleteOwnAccountDialog from './DeleteOwnAccountDialog'
 import GroupAddPanel from './GroupAddPanel'
 import GroupPicker from './GroupPicker'
 import MemberList from './MemberList'
+import SignupInvitationAdmin from './SignupInvitationAdmin'
 import { apiError, group, groupMember, invitation, member, user } from '../test/fixtures'
-import type { AccountDeletionPreview, Group, KnownUser } from '../types'
+import type { AccountDeletionPreview, Group, KnownUser, SignupInvitation } from '../types'
 
 vi.mock('../services/api')
 
@@ -363,5 +364,73 @@ describe('CarnetCombobox', () => {
         await userEvent.keyboard('{Escape}')
 
         expect(screen.queryByRole('listbox')).toBeNull()
+    })
+})
+
+describe('SignupInvitationAdmin', () => {
+    const pending: SignupInvitation = {
+        id: 'inv-1',
+        email: 'carol@mura.test',
+        status: 'PENDING',
+        invitedBy: 'root',
+        createdAt: '2026-12-01T10:00:00Z',
+        expiresAt: '2026-12-15T10:00:00Z',
+        usedAt: null,
+        username: null,
+    }
+    const used: SignupInvitation = {
+        ...pending,
+        id: 'inv-2',
+        email: 'bob@mura.test',
+        status: 'USED',
+        usedAt: '2026-12-02T10:00:00Z',
+        username: 'bob',
+    }
+
+    beforeEach(() => {
+        vi.mocked(api.get).mockImplementation(async (url: string) =>
+            url === '/auth/registration'
+                ? { data: { mode: 'OPEN' } }
+                : { data: [pending, used] }
+        )
+    })
+
+    it('says registration is open and lists who was invited and what became of it', async () => {
+        render(<SignupInvitationAdmin />)
+
+        expect(await screen.findByText('carol@mura.test')).toBeInTheDocument()
+        expect(screen.getByText(/ouverte à tous/)).toBeInTheDocument()
+        expect(screen.getByText('En attente')).toBeInTheDocument()
+        expect(screen.getByText('Utilisée')).toBeInTheDocument()
+        expect(screen.getByText(/compte bob créé le/)).toBeInTheDocument()
+        expect(screen.getAllByRole('button', { name: /Annuler l'invitation/ })).toHaveLength(1)
+    })
+
+    it('mails an address its link', async () => {
+        const dan: SignupInvitation = { ...pending, id: 'inv-3', email: 'dan@mura.test' }
+        vi.mocked(api.post).mockResolvedValueOnce({ data: dan })
+        const user = userEvent.setup()
+        render(<SignupInvitationAdmin />)
+        await screen.findByText('carol@mura.test')
+
+        await user.type(screen.getByLabelText('Adresse à inviter'), 'dan@mura.test')
+        await user.click(screen.getByRole('button', { name: 'Inviter' }))
+
+        expect(api.post).toHaveBeenCalledWith('/admin/signup-invitations', { email: 'dan@mura.test' })
+        expect(await screen.findByText('Invitation envoyée à dan@mura.test. Le lien est valable 14 jours.')).toBeInTheDocument()
+        expect(screen.getByText('dan@mura.test')).toBeInTheDocument()
+    })
+
+    it('cancels a pending invitation after asking', async () => {
+        vi.mocked(api.delete).mockResolvedValueOnce({ data: undefined })
+        const user = userEvent.setup()
+        render(<SignupInvitationAdmin />)
+        await screen.findByText('carol@mura.test')
+
+        await user.click(screen.getByRole('button', { name: "Annuler l'invitation de carol@mura.test" }))
+        await user.click(screen.getByRole('button', { name: "Annuler l'invitation" }))
+
+        expect(api.delete).toHaveBeenCalledWith('/admin/signup-invitations/inv-1')
+        await waitFor(() => expect(screen.queryByText('carol@mura.test')).not.toBeInTheDocument())
     })
 })

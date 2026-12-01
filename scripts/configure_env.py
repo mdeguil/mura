@@ -51,6 +51,13 @@ TEXTS = {
         "administrator as soon as you enter the code Mura mails to it, so use an address you can read. "
         "Only this first account gets that role, and only while the instance has no administrator."
     ),
+    "q_registration": "Sign-up by invitation only?",
+    "why_registration": (
+        "By invitation, only the people you invite from the Administration page (Invitations tab) can "
+        "create an account, with the link they receive by e-mail: you know who is on your instance. "
+        "Your address above can always sign up. Otherwise, anyone who finds Mura's address can create an "
+        "account. It can be changed later with MURA_REGISTRATION in .env."
+    ),
     "mail_intro": (
         "Mura sends e-mails: the code that confirms every sign-up, the link for a forgotten password, "
         "invitations and notifications. Without a mail server nobody can create an account, you included. "
@@ -134,6 +141,9 @@ TEXTS = {
     ),
     "row_url": "Address",
     "row_admin": "Administrator",
+    "row_registration": "Sign-up",
+    "registration_invitation": "by invitation",
+    "registration_open": "open to anyone",
     "row_server": "Mail server",
     "row_username": "Mail username",
     "row_password": "Mail password",

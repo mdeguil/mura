@@ -70,6 +70,7 @@ The quickest way is to let an assistant do it instead of the `cp` above: `python
 - `POSTGRES_PASSWORD` and `SPRING_DATASOURCE_PASSWORD`: the same new password, in place of `changeme`. The database keeps the password it was created with, at the first start.
 - `MURA_URL`: the address people will type, for example `https://mura.example.org`.
 - `MURA_ADMIN_EMAIL`: your own address. The account you create with it becomes the administrator.
+- `MURA_REGISTRATION`: `invitation` so that only the people invited from the administration can create an account; empty or `open`, anyone can sign up.
 - `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_STARTTLS` and `MURA_MAIL_FROM`: your mail provider's SMTP settings.
 
 Start Mura:

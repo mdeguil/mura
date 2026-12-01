@@ -70,6 +70,7 @@ Le plus simple est de laisser un assistant le faire à la place du `cp` ci-dessu
 - `POSTGRES_PASSWORD` et `SPRING_DATASOURCE_PASSWORD` : le même nouveau mot de passe, à la place de `changeme`. La base de données garde le mot de passe avec lequel elle a été créée, au premier lancement.
 - `MURA_URL` : l'adresse que les gens taperont, par exemple `https://mura.example.org`.
 - `MURA_ADMIN_EMAIL` : votre propre adresse. Le compte que vous créez avec elle devient l'administrateur.
+- `MURA_REGISTRATION` : `invitation` pour que seules les personnes invitées depuis l'administration puissent créer un compte ; vide ou `open`, l'inscription est ouverte à tous.
 - `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_STARTTLS` et `MURA_MAIL_FROM` : les réglages SMTP de votre fournisseur d'e-mails.
 
 Lancez Mura :

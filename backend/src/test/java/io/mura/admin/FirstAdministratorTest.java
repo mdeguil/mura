@@ -37,6 +37,14 @@ class FirstAdministratorTest {
     }
 
     @Test
+    void theDesignatedAddressIsRecognisedInAnyCase() {
+        assertThat(designating(" Alice@Mura.TEST ").isDesignated("alice@mura.test")).isTrue();
+        assertThat(designating("alice@mura.test").isDesignated("bob@mura.test")).isFalse();
+        assertThat(designating("").isDesignated("")).isFalse();
+        assertThat(designating("").isDesignated(null)).isFalse();
+    }
+
+    @Test
     void anotherAddressIsNeverPromoted() {
         User bob = Fixtures.user("bob");
 

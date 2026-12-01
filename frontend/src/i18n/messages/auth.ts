@@ -47,6 +47,18 @@ export const fr = {
                 "Mura conserve ton nom d'utilisateur, ton adresse e-mail et ton mot de passe haché pour faire fonctionner ton compte. Le détail, et tes droits, sont dans la <anchor>politique de confidentialité</anchor>.",
             hasAccount: 'Déjà un compte ?',
             signIn: 'Se connecter',
+            invitedSubtitle: 'Tu as été invité sur Mura. Choisis ton nom et ton mot de passe.',
+            invitedEmailHint: "C'est l'adresse qui a reçu l'invitation : le compte doit l'utiliser.",
+            closedTitle: 'Inscription sur invitation',
+            closedBody:
+                "Sur cette instance, on ne peut créer un compte qu'avec le lien reçu par e-mail. Demande une invitation à la personne qui gère Mura.",
+            closedAdmin: "Je suis l'administrateur de cette instance",
+            closedAdminHint:
+                "Seule l'adresse indiquée dans MURA_ADMIN_EMAIL peut créer un compte sans invitation.",
+            deadLinkTitle: 'Invitation expirée',
+            deadLinkBody:
+                "Ce lien ne fonctionne plus : il a expiré, a déjà servi ou a été annulé. Demande une nouvelle invitation à l'administrateur.",
+            checkingLink: "Vérification de l'invitation…",
         },
         forgot: {
             title: 'Mot de passe oublié ?',
@@ -139,6 +151,17 @@ export const en: typeof fr = {
                 'Mura keeps your username, your email address and your hashed password to run your account. The details, and your rights, are in the <anchor>privacy policy</anchor>.',
             hasAccount: 'Already have an account?',
             signIn: 'Sign in',
+            invitedSubtitle: 'You have been invited to Mura. Choose your name and your password.',
+            invitedEmailHint: 'This is the address that received the invitation: the account has to use it.',
+            closedTitle: 'Sign-up by invitation',
+            closedBody:
+                'On this instance, an account can only be created with the link received by e-mail. Ask whoever runs Mura for an invitation.',
+            closedAdmin: 'I am the administrator of this instance',
+            closedAdminHint: 'Only the address set in MURA_ADMIN_EMAIL can create an account without an invitation.',
+            deadLinkTitle: 'Invitation expired',
+            deadLinkBody:
+                'This link no longer works: it has expired, has already been used or was cancelled. Ask the administrator for a new invitation.',
+            checkingLink: 'Checking the invitation…',
         },
         forgot: {
             title: 'Forgot your password?',

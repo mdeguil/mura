@@ -122,6 +122,7 @@ Deploying is manual: it does not run on every `push`, so code whose tests have n
 
 ## Day to day
 
+- **Sign-up by invitation**: in `/srv/mura/.env`, `MURA_REGISTRATION=invitation`, then `docker compose up -d backend`. Invitations are sent from *Administration > Invitations* ([setup.md](setup.md#sign-up-by-invitation)).
 - **Logs**: `cd /srv/mura && docker compose logs -f backend` (or `caddy`, `db`).
 - **Memory**: `free -h` and `docker stats --no-stream`. If swap is heavily used and Mura slows down, the VM is too small.
 - **Go back to an earlier version**: in `.env`, replace `MURA_IMAGE_TAG=latest` with the commit id you want, then `docker compose up -d`.

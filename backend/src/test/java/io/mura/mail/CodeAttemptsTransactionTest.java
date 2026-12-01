@@ -109,7 +109,7 @@ class CodeAttemptsTransactionTest {
                 .thenThrow(new ApiException(HttpStatus.BAD_REQUEST, "Code incorrect."));
         AuthService service = probe.wrap(
                 new AuthService(userRepository, passwordEncoder, jwtService, emailTokenService, mailService,
-                        new MailThrottle(), new FirstAdministrator(userRepository, "")));
+                        new MailThrottle(), new FirstAdministrator(userRepository, ""), null));
 
         assertThatThrownBy(() -> service.verifyEmail(alice.getId(), new VerifyEmailRequest("000000")))
                 .isInstanceOf(ApiException.class);
