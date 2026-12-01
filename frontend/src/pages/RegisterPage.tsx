@@ -1,6 +1,6 @@
 import { Trans, useTranslation } from 'react-i18next'
-import React, { useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import React, { useEffect, useMemo, useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import api from '../services/api'
 import { apiErrorField, apiErrorMessage } from '../utils/apiError'
 import { useAuthStore } from '../store/authStore'
@@ -9,6 +9,7 @@ import PasswordStrength from '../components/PasswordStrength'
 import { passwordRules } from '../utils/passwordRules'
 import LegalLinks from '../components/LegalLinks'
 import Logo from '../components/Logo'
+import type { RegistrationMode } from '../types'
 
 const USERNAME_PATTERN = /^[\p{L}\p{N}][\p{L}\p{N}._-]*$/u
 
@@ -18,11 +19,24 @@ type Field = 'username' | 'email' | 'password' | 'confirmPassword'
  * The sign-up page, at /register: a username, an address and a password
  * checked against the server's rules as they are typed, then the code
  * screen.
+ *
+ * Followed from an invitation mail (/register?invitation=...), the address
+ * is the invited one and cannot be changed. When the instance only lets
+ * people in by invitation and there is none, the page says so, and keeps
+ * the form behind a button for the administrator setting up the instance.
  */
 export default function RegisterPage() {
     const { t } = useTranslation()
     const navigate = useNavigate()
     const setAuth = useAuthStore((s) => s.setAuth)
+    const [params] = useSearchParams()
+    const invitation = params.get('invitation') ?? ''
+    const [mode, setMode] = useState<RegistrationMode | null>(null)
+    const [invitedEmail, setInvitedEmail] = useState('')
+    const [linkState, setLinkState] = useState<'none' | 'checking' | 'valid' | 'dead'>(
+        invitation ? 'checking' : 'none'
+    )
+    const [adminSetup, setAdminSetup] = useState(false)
     const [username, setUsername] = useState('')
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
@@ -30,6 +44,38 @@ export default function RegisterPage() {
     const [error, setError] = useState('')
     const [errorField, setErrorField] = useState<Field | null>(null)
     const [loading, setLoading] = useState(false)
+
+    useEffect(() => {
+        let cancelled = false
+        api.get<{ mode?: RegistrationMode }>('/auth/registration')
+            .then(({ data }) => {
+                if (!cancelled) setMode(data?.mode ?? 'OPEN')
+            })
+            .catch(() => {
+                if (!cancelled) setMode('OPEN')
+            })
+        return () => {
+            cancelled = true
+        }
+    }, [])
+
+    useEffect(() => {
+        if (!invitation) return
+        let cancelled = false
+        api.post<{ email: string }>('/auth/registration/invitation', { token: invitation })
+            .then(({ data }) => {
+                if (cancelled) return
+                setInvitedEmail(data.email)
+                setEmail(data.email)
+                setLinkState('valid')
+            })
+            .catch(() => {
+                if (!cancelled) setLinkState('dead')
+            })
+        return () => {
+            cancelled = true
+        }
+    }, [invitation])
 
     const rules = useMemo(() => passwordRules(password, email, username), [password, email, username])
     const passwordOk = rules.every((r) => r.met)
@@ -80,6 +126,7 @@ export default function RegisterPage() {
                 username: username.trim(),
                 email: email.trim(),
                 password,
+                invitation: linkState === 'valid' ? invitation : undefined,
             })
             setAuth(data.token, data.user)
             navigate('/projets')
@@ -117,8 +164,37 @@ export default function RegisterPage() {
                         <span className="text-xl font-semibold text-slate-800">Mura</span>
                     </div>
 
+                    {linkState === 'checking' ? (
+                        <p className="text-sm text-slate-500">{t('auth.register.checkingLink')}</p>
+                    ) : linkState === 'dead' ? (
+                        <div>
+                            <h1 className="text-xl font-semibold text-slate-800 mb-2">{t('auth.register.deadLinkTitle')}</h1>
+                            <p className="text-sm text-slate-500">{t('auth.register.deadLinkBody')}</p>
+                        </div>
+                    ) : mode === 'INVITATION' && linkState === 'none' && !adminSetup ? (
+                        <div>
+                            <h1 className="text-xl font-semibold text-slate-800 mb-2">{t('auth.register.closedTitle')}</h1>
+                            <p className="text-sm text-slate-500">{t('auth.register.closedBody')}</p>
+                            <button
+                                type="button"
+                                onClick={() => setAdminSetup(true)}
+                                className="mt-5 text-xs text-slate-500 underline underline-offset-2 hover:text-slate-700"
+                            >
+                                {t('auth.register.closedAdmin')}
+                            </button>
+                        </div>
+                    ) : (
+                    <>
                     <h1 className="text-xl font-semibold text-slate-800 mb-1">{t('auth.register.title')}</h1>
-                    <p className="text-sm text-slate-500 mb-6">{t('auth.register.subtitle')}</p>
+                    <p className="text-sm text-slate-500 mb-6">
+                        {linkState === 'valid' ? t('auth.register.invitedSubtitle') : t('auth.register.subtitle')}
+                    </p>
+
+                    {adminSetup && (
+                        <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-4">
+                            {t('auth.register.closedAdminHint')}
+                        </p>
+                    )}
 
                     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
                         <div>
@@ -154,11 +230,12 @@ export default function RegisterPage() {
                                 placeholder={t('common.emailPlaceholder')}
                                 autoComplete="email"
                                 maxLength={255}
-                                className={inputClass('email')}
+                                readOnly={invitedEmail !== ''}
+                                className={inputClass('email', invitedEmail ? 'opacity-70 cursor-not-allowed' : '')}
                             />
                             {fieldError('email') ?? (
                                 <p className="text-xs text-slate-400 mt-1.5">
-                                    {t('auth.register.emailHint')}
+                                    {invitedEmail ? t('auth.register.invitedEmailHint') : t('auth.register.emailHint')}
                                 </p>
                             )}
                         </div>
@@ -229,6 +306,8 @@ export default function RegisterPage() {
                             }}
                         />
                     </p>
+                    </>
+                    )}
 
                     <p className="text-center text-sm text-slate-500 mt-5">
                         {t('auth.register.hasAccount')}{' '}

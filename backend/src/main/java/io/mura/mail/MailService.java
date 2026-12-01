@@ -143,6 +143,29 @@ public class MailService {
         ));
     }
 
+    /**
+     * Mails a link to create an account on the instance. The invitee has
+     * no account yet, so the mail is written in the language of the
+     * administrator who sent it.
+     *
+     * @param to the address invited
+     * @param inviter the username of the administrator
+     * @param token the value the link carries
+     * @param days how many days the link works
+     * @param locale the language to write in
+     */
+    public void sendSignupInvitation(String to, String inviter, String token, long days, Locale locale) {
+        String link = link("/register?invitation=" + token);
+        deliver(to, Texts.get(locale, "mail.signup.subject", inviter), body(
+                Texts.get(locale, "mail.signup.heading"),
+                "<p>" + Texts.get(locale, "mail.signup.body", escape(inviter)) + "</p>"
+                        + button(link, Texts.get(locale, "mail.signup.button"))
+                        + "<p style=\"color:#64748b\">" + Texts.get(locale, "mail.signup.outro", days) + "</p>"
+                        + "<p style=\"color:#94a3b8;font-size:12px;word-break:break-all\">"
+                        + escape(link) + "</p>"
+        ));
+    }
+
     private void deliver(String to, String subject, String html) {
         Runnable delivery = () -> executor.execute(() -> send(to, subject, html));
 

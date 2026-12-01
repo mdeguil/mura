@@ -68,6 +68,18 @@ public class FirstAdministrator {
         return true;
     }
 
+    /**
+     * Whether the address is the one named in {@code MURA_ADMIN_EMAIL}.
+     * Registration by invitation lets it in without one, or a new instance
+     * could never get its first administrator.
+     *
+     * @param email an address, in any case
+     * @return true if it is the designated address
+     */
+    public boolean isDesignated(String email) {
+        return !designatedEmail.isEmpty() && email != null && designatedEmail.equalsIgnoreCase(email.trim());
+    }
+
     /** Once the backend has started, warns if the instance has no administrator. */
     @EventListener(ApplicationReadyEvent.class)
     public void onReady() {

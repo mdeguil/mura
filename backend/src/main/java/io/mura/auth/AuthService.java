@@ -16,6 +16,8 @@ import io.mura.mail.MailThrottle;
 import io.mura.member.User;
 import io.mura.member.UserRepository;
 import io.mura.member.dto.AccountResponse;
+import io.mura.signup.SignupInvitation;
+import io.mura.signup.SignupInvitationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -24,6 +26,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -41,21 +44,31 @@ public class AuthService {
     private final MailService mailService;
     private final MailThrottle mailThrottle;
     private final FirstAdministrator firstAdministrator;
+    private final SignupInvitationService signupInvitations;
 
     /**
      * Creates the account, signs it in and mails a six-digit code. Until the
      * code is entered, the token only reaches the verification routes.
      *
-     * @param request the name, address and password, already normalised
+     * <p>When registration is by invitation ({@code MURA_REGISTRATION}),
+     * the address must come with a valid invitation for it, unless it is the
+     * one in {@code MURA_ADMIN_EMAIL}; the invitation is then marked used.
+     *
+     * @param request the name, address, password and invitation link,
+     *        already normalised
      * @return the token and the new, unconfirmed account
-     * @throws ApiException 409 if the email or the username is taken, in any
-     *         case; 400 if the password is the email or the username
+     * @throws ApiException 403 or 410 if registration is by invitation and
+     *         none valid for this address was given; 409 if the email or the
+     *         username is taken, in any case; 400 if the password is the
+     *         email or the username
      */
     @Transactional
     public AuthResponse register(RegisterRequest request) {
         String email = request.email();
         String username = request.username();
         String password = request.password();
+
+        Optional<SignupInvitation> invitation = signupInvitations.admit(email, request.invitation());
 
         if (userRepository.existsByEmailIgnoreCase(email)) {
             throw new ApiException(HttpStatus.CONFLICT, "error.auth.emailTaken", "email");
@@ -86,6 +99,7 @@ public class AuthService {
                     null
             );
         }
+        invitation.ifPresent(i -> signupInvitations.markUsed(i, user));
 
         if (mailThrottle.trySend(user.getEmail())) {
             var issued = emailTokenService.issueCode(user);

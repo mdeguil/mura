@@ -430,3 +430,29 @@ export interface AdminGroup {
   /** Everyone in it. */
   members: GroupMember[]
 }
+
+/** Whether anyone may create an account, or only with an invitation. */
+export type RegistrationMode = 'OPEN' | 'INVITATION'
+
+/** Where an invitation to create an account stands. */
+export type SignupInvitationStatus = 'PENDING' | 'USED' | 'EXPIRED'
+
+/** An invitation to create an account, as administrators see it. */
+export interface SignupInvitation {
+  /** Its id. */
+  id: string
+  /** The address invited; the account has to use it. */
+  email: string
+  /** Pending, used or expired. */
+  status: SignupInvitationStatus
+  /** The administrator who sent it, or null if that account is gone. */
+  invitedBy: string | null
+  /** When it was sent. */
+  createdAt: string
+  /** When the link stops working. */
+  expiresAt: string
+  /** When the account was created, if it was. */
+  usedAt: string | null
+  /** The account it created, or null if unused or the account is gone. */
+  username: string | null
+}

@@ -36,6 +36,7 @@ Le plus simple est `python3 scripts/configurer_env.py` (`py` sous Windows ; `scr
 | `POSTGRES_PASSWORD`, `SPRING_DATASOURCE_PASSWORD` | Le même nouveau mot de passe pour la base. PostgreSQL ne le lit qu'à la création de la base : pour le changer ensuite, voir [Commandes utiles](#commandes-utiles). |
 | `MURA_URL` | L'adresse que les gens tapent, sans chemin à la fin : `https://mura.example.org`. Les liens des e-mails y mènent. Vide, c'est `http://localhost:5173`, qui ne convient qu'à un essai sur ta propre machine. |
 | `MURA_ADMIN_EMAIL` | Ton adresse. Une nouvelle instance n'a aucun compte ; celui créé avec cette adresse devient l'administrateur une fois son code saisi, tant que l'instance n'a pas d'administrateur. |
+| `MURA_REGISTRATION` | Qui peut créer un compte. `open` (par défaut) : n'importe qui. `invitation` : seulement les personnes invitées depuis *Administration > Invitations*, avec le lien reçu par e-mail, plus l'adresse de `MURA_ADMIN_EMAIL`. Voir [Inscription sur invitation](#inscription-sur-invitation). |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | Ton serveur SMTP. En général le port 587 avec `MAIL_STARTTLS=true`, ou le 465 avec `MAIL_SSL=true`. |
 | `MURA_MAIL_FROM` | L'expéditeur que les gens voient, par exemple `Mura <mura@example.org>`. La plupart des fournisseurs n'acceptent qu'une adresse d'un domaine pour lequel ils envoient. |
 | `VITE_LEGAL_*` | Qui gère l'instance et qui l'héberge, pour les *Mentions légales* et la politique de confidentialité. Exigé par la loi française dès que l'instance est ouverte à d'autres personnes ; peut rester vide pour une installation privée. |
@@ -66,6 +67,21 @@ Il doit afficher `Started MuraApplication` et `Mail server … answered; Mura ca
 ### 4. Créer l'administrateur
 
 Ouvre `MURA_URL`, choisis *Créer un compte* (*Create an account* si l'interface est en anglais) et inscris-toi avec l'adresse de `MURA_ADMIN_EMAIL`. Saisis le code reçu par e-mail : le compte devient administrateur, et la page *Administration* apparaît dans la barre du haut. Les autres administrateurs se nomment depuis cette page.
+
+#### Inscription sur invitation
+
+Par défaut, n'importe qui qui trouve l'adresse de ton instance peut y créer un compte. Pour savoir exactement qui est dessus, mets dans `.env` :
+
+```
+MURA_REGISTRATION=invitation
+```
+
+puis `docker compose up -d backend`. Le log dit au démarrage quel mode est actif (`Registration is by invitation only`).
+
+- **Inviter quelqu'un** : *Administration > Invitations*, saisis son adresse, *Inviter*. La personne reçoit un lien valable 14 jours (`INVITATION_LIFETIME_DAYS`), qui ne sert qu'une fois et seulement pour cette adresse.
+- **Renvoyer** remplace l'ancien lien ; **Annuler** le désactive. Une invitation utilisée reste dans la liste, avec le compte qu'elle a créé et l'administrateur qui l'a envoyée.
+- **L'adresse de `MURA_ADMIN_EMAIL`** peut toujours s'inscrire sans invitation, sinon une nouvelle instance n'aurait jamais d'administrateur. Sur la page d'inscription, elle passe par *Je suis l'administrateur de cette instance*.
+- Les comptes créés **avant** le passage en mode invitation restent. Pour en retirer un, *Administration > Comptes > Suspendre*.
 
 ### 5. HTTPS, sauvegardes
 

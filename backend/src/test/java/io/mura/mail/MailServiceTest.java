@@ -83,6 +83,17 @@ class MailServiceTest {
     }
 
     @Test
+    void theSignupInvitationLinksToTheSignUpPageWithTheToken() throws Exception {
+        service.sendSignupInvitation("carol@mura.test", "root", "id.secret", 14, Locale.FRENCH);
+
+        MimeMessage message = sent();
+        assertThat(message.getSubject()).isEqualTo("root t'invite sur Mura");
+        assertThat(html(message))
+                .contains("https://mura.example/register?invitation=id.secret")
+                .contains("14 jours");
+    }
+
+    @Test
     void aTrailingSlashInTheInstanceAddressGivesNoDoubleSlash() throws Exception {
         ReflectionTestUtils.setField(service, "appUrl", "https://mura.example/");
 

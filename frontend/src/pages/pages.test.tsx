@@ -6,6 +6,7 @@ import App from '../App'
 import AccountPage from './AccountPage'
 import GroupPage from './GroupPage'
 import LoginPage from './LoginPage'
+import RegisterPage from './RegisterPage'
 import ProjectPage from './ProjectPage'
 import { account, apiError, group, groupMember, project, task } from '../test/fixtures'
 import { renderAt } from '../test/render'
@@ -57,6 +58,71 @@ describe('LoginPage', () => {
         expect(screen.getByRole('link', { name: 'Créer un compte' })).toHaveAttribute('href', '/register')
         expect(screen.getByRole('link', { name: 'Mot de passe oublié ?' })).toHaveAttribute('href', '/mot-de-passe-oublie')
         expect(screen.getByRole('link', { name: 'Mentions légales' })).toBeInTheDocument()
+    })
+})
+
+describe('RegisterPage', () => {
+    function registration(mode: 'OPEN' | 'INVITATION') {
+        vi.mocked(api.get).mockImplementation(async (url: string) =>
+            url === '/auth/registration' ? { data: { mode } } : { data: [] }
+        )
+    }
+
+    it('by invitation, tells a stranger to ask for one instead of showing the form', async () => {
+        registration('INVITATION')
+        const { user } = renderAt(<RegisterPage />, { route: '/register', path: '/register' })
+
+        expect(await screen.findByText('Inscription sur invitation')).toBeInTheDocument()
+        expect(screen.queryByRole('button', { name: 'Créer mon compte' })).not.toBeInTheDocument()
+
+        await user.click(screen.getByRole('button', { name: "Je suis l'administrateur de cette instance" }))
+        expect(screen.getByRole('button', { name: 'Créer mon compte' })).toBeInTheDocument()
+    })
+
+    it('open, shows the form straight away', async () => {
+        registration('OPEN')
+        renderAt(<RegisterPage />, { route: '/register', path: '/register' })
+
+        await waitFor(() => expect(api.get).toHaveBeenCalledWith('/auth/registration'))
+        expect(screen.getByRole('button', { name: 'Créer mon compte' })).toBeInTheDocument()
+        expect(screen.queryByText('Inscription sur invitation')).not.toBeInTheDocument()
+    })
+
+    it('from an invitation link, fixes the invited address and sends the link with the account', async () => {
+        registration('INVITATION')
+        const carol = account('carol')
+        vi.mocked(api.post).mockImplementation(async (url: string) =>
+            url === '/auth/registration/invitation'
+                ? { data: { email: 'carol@mura.test', expiresAt: '2026-12-15T00:00:00Z' } }
+                : { data: { token: 'jwt', user: carol } }
+        )
+        const { user } = renderAt(<RegisterPage />, { route: '/register?invitation=id.secret', path: '/register' })
+
+        const email = await screen.findByDisplayValue('carol@mura.test')
+        expect(email).toHaveAttribute('readonly')
+        expect(api.post).toHaveBeenCalledWith('/auth/registration/invitation', { token: 'id.secret' })
+
+        await user.type(screen.getByLabelText("Nom d'utilisateur"), 'carol')
+        await user.type(screen.getByLabelText('Mot de passe'), 'Secret-123!')
+        await user.type(screen.getByLabelText('Confirmer le mot de passe'), 'Secret-123!')
+        await user.click(screen.getByRole('button', { name: 'Créer mon compte' }))
+
+        expect(api.post).toHaveBeenCalledWith('/auth/register', {
+            username: 'carol',
+            email: 'carol@mura.test',
+            password: 'Secret-123!',
+            invitation: 'id.secret',
+        })
+        await waitFor(() => expect(useAuthStore.getState().token).toBe('jwt'))
+    })
+
+    it('says so when the invitation link no longer works', async () => {
+        registration('INVITATION')
+        vi.mocked(api.post).mockRejectedValueOnce(apiError(410, 'Ce lien ne fonctionne plus.'))
+        renderAt(<RegisterPage />, { route: '/register?invitation=id.dead', path: '/register' })
+
+        expect(await screen.findByText('Invitation expirée')).toBeInTheDocument()
+        expect(screen.queryByRole('button', { name: 'Créer mon compte' })).not.toBeInTheDocument()
     })
 })
 

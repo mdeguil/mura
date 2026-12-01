@@ -52,6 +52,13 @@ TEXTS = {
         "adresse que tu peux lire. Seul ce premier compte reçoit ce rôle, et seulement tant que "
         "l'instance n'a pas d'administrateur."
     ),
+    "q_registration": "Inscription sur invitation uniquement ?",
+    "why_registration": (
+        "Sur invitation, seules les personnes que tu invites depuis la page Administration (onglet "
+        "Invitations) peuvent créer un compte, avec le lien reçu par e-mail : tu sais qui est sur ton "
+        "instance. Ton adresse ci-dessus peut toujours s'inscrire. Sinon, n'importe qui qui trouve "
+        "l'adresse de Mura peut créer un compte. Ça se change plus tard avec MURA_REGISTRATION dans .env."
+    ),
     "mail_intro": (
         "Mura envoie des e-mails : le code qui confirme chaque inscription, le lien d'un mot de passe "
         "oublié, les invitations et les notifications. Sans serveur d'e-mails, personne ne peut créer de "
@@ -137,6 +144,9 @@ TEXTS = {
     ),
     "row_url": "Adresse",
     "row_admin": "Administrateur",
+    "row_registration": "Inscription",
+    "registration_invitation": "sur invitation",
+    "registration_open": "ouverte à tous",
     "row_server": "Serveur d'e-mails",
     "row_username": "Identifiant",
     "row_password": "Mot de passe",

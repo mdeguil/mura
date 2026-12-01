@@ -15,6 +15,8 @@ import io.mura.mail.MailService;
 import io.mura.mail.MailThrottle;
 import io.mura.member.User;
 import io.mura.member.UserRepository;
+import io.mura.signup.SignupInvitation;
+import io.mura.signup.SignupInvitationService;
 import io.mura.support.Fixtures;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -59,6 +61,8 @@ class AuthServiceTest {
     private MailThrottle mailThrottle = new MailThrottle();
     @Mock
     private FirstAdministrator firstAdministrator;
+    @Mock
+    private SignupInvitationService signupInvitations;
     @InjectMocks
     private AuthService service;
 
@@ -91,6 +95,35 @@ class AuthServiceTest {
         verify(mailService).sendVerificationCode("alice@mura.test", "alice", "042913", Locale.FRENCH);
         assertThat(response.token()).isEqualTo("jwt");
         assertThat(response.user().emailVerified()).isFalse();
+    }
+
+    @Test
+    void anInvitationGivenAtRegistrationIsMarkedUsedByTheNewAccount() {
+        SignupInvitation invitation = new SignupInvitation();
+        when(signupInvitations.admit("alice@mura.test", "id.secret")).thenReturn(Optional.of(invitation));
+        when(userRepository.existsByEmailIgnoreCase("alice@mura.test")).thenReturn(false);
+        when(userRepository.existsByUsernameIgnoreCase("alice")).thenReturn(false);
+        when(passwordEncoder.encode("Secret-123!")).thenReturn("$hash");
+        when(emailTokenService.issueCode(any(User.class))).thenReturn(new EmailTokenService.Issued(new EmailToken(), "042913"));
+
+        service.register(new RegisterRequest("alice", "alice@mura.test", "Secret-123!", "id.secret"));
+
+        ArgumentCaptor<User> saved = ArgumentCaptor.forClass(User.class);
+        verify(userRepository).saveAndFlush(saved.capture());
+        verify(signupInvitations).markUsed(invitation, saved.getValue());
+    }
+
+    @Test
+    void registrationRefusedForWantOfAnInvitationWritesNothing() {
+        when(signupInvitations.admit("alice@mura.test", null))
+                .thenThrow(new ApiException(HttpStatus.FORBIDDEN, "error.signup.invitationRequired"));
+
+        assertThatThrownBy(() -> service.register(registration("Secret-123!")))
+                .isInstanceOfSatisfying(ApiException.class,
+                        e -> assertThat(e.getStatus()).isEqualTo(HttpStatus.FORBIDDEN));
+
+        verify(userRepository, never()).saveAndFlush(any());
+        verifyNoInteractions(mailService);
     }
 
     @Test
