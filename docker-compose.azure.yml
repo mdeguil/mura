@@ -1,0 +1,22 @@
+# Runs Mura on a small cloud server (1 GiB of memory, such as an Azure B1s or
+# B2ats v2) from images built by GitHub Actions instead of building them on
+# the server, where Maven and npm would run out of memory.
+# Used on top of docker-compose.yml and docker-compose.https.yml; see
+# docs/en/azure.md.
+services:
+  backend:
+    build: !reset null
+    image: ghcr.io/${MURA_IMAGE_OWNER:?Set MURA_IMAGE_OWNER in .env to the GitHub account that builds the images}/mura-backend:${MURA_IMAGE_TAG:-latest}
+    environment:
+      # A small heap and the serial collector keep the JVM within what the
+      # server can spare next to PostgreSQL; C1 only starts faster and
+      # uses less memory, which matters more here than peak throughput.
+      JAVA_TOOL_OPTIONS: ${MURA_JAVA_OPTS:--Xmx384m -Xss512k -XX:+UseSerialGC -XX:TieredStopAtLevel=1}
+
+  frontend:
+    build: !reset null
+    image: ghcr.io/${MURA_IMAGE_OWNER}/mura-frontend:${MURA_IMAGE_TAG:-latest}
+
+  db:
+    # Sized for a server with 1 GiB of memory.
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=30"]

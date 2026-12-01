@@ -87,6 +87,7 @@ Then:
 
 - **HTTPS**, needed as soon as other people use the instance: [docs/en/https.md](docs/en/https.md)
 - **Backups and updates**: [docs/en/backup.md](docs/en/backup.md)
+- **Hosting on Azure** (free for a year with Azure for Students): [docs/en/azure.md](docs/en/azure.md)
 - **Every setting, and working on Mura itself**: [docs/en/setup.md](docs/en/setup.md)
 
 ## 🏗️ Architecture
