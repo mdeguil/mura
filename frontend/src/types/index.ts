@@ -245,6 +245,9 @@ export interface Project {
  */
 export type TaskStatus = 'A_FAIRE' | 'EN_COURS' | 'TERMINE'
 
+/** How pressing a task is, from the least to the most. */
+export type TaskPriority = 'BASSE' | 'NORMALE' | 'HAUTE' | 'URGENTE'
+
 /** A step of a task. */
 export interface Subtask {
   /** Its id. */
@@ -277,6 +280,8 @@ export interface Task {
   description?: string
   /** Where it stands. */
   status: TaskStatus
+  /** How pressing it is. */
+  priority: TaskPriority
   /** Its first day, as `YYYY-MM-DD`. */
   startDate: string
   /** Its last day, as `YYYY-MM-DD`. */

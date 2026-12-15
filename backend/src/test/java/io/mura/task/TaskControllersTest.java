@@ -75,7 +75,8 @@ class TaskControllersTest {
             mvc.perform(withJson(post("/api/projects/{p}/tasks", PROJECT),
                             Map.of("name", "Maquettes", "startDate", "2026-03-01", "endDate", "2026-03-10")))
                     .andExpect(status().isCreated())
-                    .andExpect(jsonPath("$.status").value("A_FAIRE"));
+                    .andExpect(jsonPath("$.status").value("A_FAIRE"))
+                    .andExpect(jsonPath("$.priority").value("NORMALE"));
         }
 
         @Test
@@ -84,8 +85,18 @@ class TaskControllersTest {
                     .thenThrow(new ApiException(HttpStatus.CONFLICT, "Cette tâche ne peut pas passer à ce statut."));
 
             mvc.perform(withJson(put("/api/projects/{p}/tasks/{t}", PROJECT, TASK),
-                            Map.of("name", "Maquettes", "status", "TERMINE", "startDate", "2026-03-01", "endDate", "2026-03-10")))
+                            Map.of("name", "Maquettes", "status", "TERMINE", "priority", "NORMALE",
+                                    "startDate", "2026-03-01", "endDate", "2026-03-10")))
                     .andExpect(status().isConflict());
+        }
+
+        @Test
+        void anEditNeedsAPriority() throws Exception {
+            mvc.perform(withJson(put("/api/projects/{p}/tasks/{t}", PROJECT, TASK),
+                            Map.of("name", "Maquettes", "status", "A_FAIRE", "startDate", "2026-03-01", "endDate", "2026-03-10")))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.field").value("priority"));
+            verifyNoInteractions(taskService);
         }
 
         @Test

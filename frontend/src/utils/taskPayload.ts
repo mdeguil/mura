@@ -1,6 +1,7 @@
-import type { Task, TaskStatus } from '../types'
+import type { Task, TaskPriority, TaskStatus } from '../types'
 
 type TaskChanges = {
+    priority?: TaskPriority
     status?: TaskStatus
     assigneeId?: string | null
     startDate?: string
@@ -23,6 +24,7 @@ export function taskPayload(task: Task, changes: TaskChanges = {}) {
         name: task.name,
         description: task.description,
         status: changes.status ?? task.status,
+        priority: changes.priority ?? task.priority,
         startDate: changes.startDate ?? task.startDate,
         endDate: changes.endDate ?? task.endDate,
         assigneeId: changes.assigneeId !== undefined ? changes.assigneeId : (task.assignee?.id ?? null),

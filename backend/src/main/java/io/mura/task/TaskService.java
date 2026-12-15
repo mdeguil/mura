@@ -75,8 +75,9 @@ public class TaskService {
     }
 
     /**
-     * Creates a task, at the status asked for or À faire, and records its
-     * creation as the first step of its history.
+     * Creates a task, at the status asked for or À faire and the priority
+     * asked for or Normale, and records its creation as the first step of
+     * its history.
      *
      * @param userId a member of the project
      * @param projectId the project
@@ -94,6 +95,7 @@ public class TaskService {
         task.setName(request.name());
         task.setDescription(request.description());
         task.setStatus(request.status() != null ? request.status() : TaskStatus.A_FAIRE);
+        task.setPriority(request.priority() != null ? request.priority() : TaskPriority.NORMALE);
         task.setStartDate(request.startDate());
         task.setEndDate(request.endDate());
         task.setAssignee(resolveAssignee(projectId, request.assigneeId()));
@@ -137,6 +139,7 @@ public class TaskService {
         task.setName(request.name());
         task.setDescription(request.description());
         task.setStatus(request.status());
+        task.setPriority(request.priority());
         task.setStartDate(request.startDate());
         task.setEndDate(request.endDate());
         task.setAssignee(resolveAssignee(projectId, request.assigneeId()));

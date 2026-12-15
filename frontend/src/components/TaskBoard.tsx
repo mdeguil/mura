@@ -4,9 +4,13 @@ import { dateLocale } from '../utils/dates'
 import UserAvatar from './UserAvatar'
 import type { Task, TaskStatus } from '../types'
 import {
+    byPriorityThenStart,
     NEXT_TASK_STATUS,
     TASK_ADVANCE_BLOCKED,
     TASK_ADVANCE_CLASSES,
+    TASK_PRIORITY_CLASSES,
+    TASK_PRIORITY_ICONS,
+    TASK_PRIORITY_LABELS,
     TASK_STATUS_HEX,
     TASK_STATUS_ICON_ACTIVE_CLASSES,
     TASK_STATUS_ICONS,
@@ -17,8 +21,8 @@ import { projectGlassBackground } from '../utils/color'
 
 /**
  * The Tâches tab of a project: one column for the archived tasks, then one
- * per status, each card moving on to the next status, being archived,
- * restored or deleted for good.
+ * per status, the most pressing tasks first, each card moving on to the
+ * next status, being archived, restored or deleted for good.
  *
  * @param props the tasks and what to do on each action
  */
@@ -85,7 +89,7 @@ export default function TaskBoard({
             </div>
 
             {TASK_STATUSES.map((status) => {
-                const columnTasks = tasks.filter((t) => t.status === status)
+                const columnTasks = tasks.filter((t) => t.status === status).sort(byPriorityThenStart)
                 return (
                     <div key={status} className="bg-surface-muted border border-border rounded-xl p-3">
                         <h3 className="text-xs font-medium text-slate-500 mb-3">
@@ -105,6 +109,14 @@ export default function TaskBoard({
                                         className="relative overflow-hidden bg-surface border border-border rounded-lg p-3 pb-6 flex items-stretch gap-2 cursor-pointer hover:border-brand-500 transition"
                                     >
                                         <div className="flex-1 min-w-0">
+                                            {task.priority !== 'NORMALE' && (
+                                                <span
+                                                    className={`inline-flex items-center gap-1 mb-1 px-1.5 py-0.5 rounded-full border text-[10px] font-medium ${TASK_PRIORITY_CLASSES[task.priority]}`}
+                                                >
+                                                    <span aria-hidden="true">{TASK_PRIORITY_ICONS[task.priority]}</span>
+                                                    {TASK_PRIORITY_LABELS[task.priority]}
+                                                </span>
+                                            )}
                                             <p className="text-sm text-slate-800 font-medium">{task.name}</p>
                                             <p className="text-xs text-slate-500 mt-1">
                                                 {format(new Date(task.startDate), 'dd/MM', { locale: dateLocale() })} → {format(new Date(task.endDate), 'dd/MM/yyyy', { locale: dateLocale() })}

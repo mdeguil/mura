@@ -2,6 +2,7 @@ package io.mura.task.dto;
 
 import io.mura.member.dto.UserResponse;
 import io.mura.task.Task;
+import io.mura.task.TaskPriority;
 import io.mura.task.TaskStatus;
 
 import java.time.LocalDate;
@@ -16,6 +17,7 @@ import java.util.UUID;
  * @param name its name
  * @param description its description, or null
  * @param status where it stands
+ * @param priority how pressing it is
  * @param startDate its first day
  * @param endDate its last day
  * @param archived whether it is archived
@@ -29,6 +31,7 @@ public record TaskResponse(
         String name,
         String description,
         TaskStatus status,
+        TaskPriority priority,
         LocalDate startDate,
         LocalDate endDate,
         boolean archived,
@@ -48,6 +51,7 @@ public record TaskResponse(
                 task.getName(),
                 task.getDescription(),
                 task.getStatus(),
+                task.getPriority(),
                 task.getStartDate(),
                 task.getEndDate(),
                 task.isArchived(),

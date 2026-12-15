@@ -71,7 +71,7 @@ class TaskServiceTest {
     }
 
     private UpdateTaskRequest update(TaskStatus status) {
-        return new UpdateTaskRequest("Maquettes", null, status,
+        return new UpdateTaskRequest("Maquettes", null, status, TaskPriority.NORMALE,
                 LocalDate.parse("2026-03-01"), LocalDate.parse("2026-03-10"), null);
     }
 
@@ -80,9 +80,10 @@ class TaskServiceTest {
         aliceIsAMember();
 
         TaskResponse created = service.create(alice.getId(), project.getId(), new CreateTaskRequest(
-                "Maquettes", null, null, LocalDate.parse("2026-03-01"), LocalDate.parse("2026-03-10"), null));
+                "Maquettes", null, null, null, LocalDate.parse("2026-03-01"), LocalDate.parse("2026-03-10"), null));
 
         assertThat(created.status()).isEqualTo(TaskStatus.A_FAIRE);
+        assertThat(created.priority()).isEqualTo(TaskPriority.NORMALE);
         assertThat(created.statusHistory()).singleElement().satisfies(change -> {
             assertThat(change.fromStatus()).isNull();
             assertThat(change.toStatus()).isEqualTo(TaskStatus.A_FAIRE);
@@ -98,7 +99,7 @@ class TaskServiceTest {
         when(projectMemberRepository.existsByProjectIdAndUserId(project.getId(), outsider)).thenReturn(false);
 
         assertThatThrownBy(() -> service.create(alice.getId(), project.getId(), new CreateTaskRequest(
-                "Maquettes", null, null, LocalDate.parse("2026-03-01"), LocalDate.parse("2026-03-10"), outsider)))
+                "Maquettes", null, null, null, LocalDate.parse("2026-03-01"), LocalDate.parse("2026-03-10"), outsider)))
                 .isInstanceOfSatisfying(ApiException.class,
                         e -> assertThat(e.getStatus()).isEqualTo(HttpStatus.CONFLICT));
         verify(taskRepository, never()).save(any());
@@ -112,11 +113,12 @@ class TaskServiceTest {
         when(userRepository.findById(bob.getId())).thenReturn(Optional.of(bob));
 
         TaskResponse created = service.create(alice.getId(), project.getId(), new CreateTaskRequest(
-                "Maquettes", null, TaskStatus.EN_COURS, LocalDate.parse("2026-03-01"),
+                "Maquettes", null, TaskStatus.EN_COURS, TaskPriority.URGENTE, LocalDate.parse("2026-03-01"),
                 LocalDate.parse("2026-03-10"), bob.getId()));
 
         assertThat(created.assignee().username()).isEqualTo("bob");
         assertThat(created.status()).isEqualTo(TaskStatus.EN_COURS);
+        assertThat(created.priority()).isEqualTo(TaskPriority.URGENTE);
     }
 
     @Test
@@ -148,6 +150,18 @@ class TaskServiceTest {
         assertThat(service.listForProject(alice.getId(), project.getId())).isEmpty();
         assertThat(service.listArchivedForProject(alice.getId(), project.getId()))
                 .extracting(TaskResponse::name).containsExactly("Vieux lot");
+    }
+
+    @Test
+    void anEditChangesThePriority() {
+        aliceIsAMember();
+        Task task = existing(TaskStatus.A_FAIRE);
+
+        TaskResponse updated = service.update(alice.getId(), project.getId(), task.getId(), new UpdateTaskRequest(
+                "Maquettes", null, TaskStatus.A_FAIRE, TaskPriority.HAUTE,
+                LocalDate.parse("2026-03-01"), LocalDate.parse("2026-03-10"), null));
+
+        assertThat(updated.priority()).isEqualTo(TaskPriority.HAUTE);
     }
 
     @ParameterizedTest(name = "{0} -> {1} autorisé : {2}")
