@@ -1,5 +1,6 @@
 package io.mura.task.dto;
 
+import io.mura.task.TaskPriority;
 import io.mura.task.TaskStatus;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -14,6 +15,7 @@ import java.util.UUID;
  * @param name up to 255 characters
  * @param description up to 2000 characters, or null
  * @param status where it starts, or null for {@link TaskStatus#A_FAIRE}
+ * @param priority how pressing it is, or null for {@link TaskPriority#NORMALE}
  * @param startDate its first day
  * @param endDate its last day
  * @param assigneeId who is in charge, or null for nobody yet; the service
@@ -28,6 +30,8 @@ public record CreateTaskRequest(
         String description,
 
         TaskStatus status,
+
+        TaskPriority priority,
 
         @NotNull(message = "{validation.task.startRequired}")
         LocalDate startDate,

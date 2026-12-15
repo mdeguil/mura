@@ -3,11 +3,13 @@ import { useState } from 'react'
 import api from '../services/api'
 import { apiErrorMessage } from '../utils/apiError'
 import AssigneePicker from './AssigneePicker'
-import type { Member, Task } from '../types'
+import PriorityPicker from './PriorityPicker'
+import type { Member, Task, TaskPriority } from '../types'
 import Modal from './Modal'
 
 /**
- * The form that creates a task: name, dates, responsable and description.
+ * The form that creates a task: name, dates, priority, responsable and
+ * description.
  *
  * @param props the project, its team, and what to do once it is created
  */
@@ -32,6 +34,7 @@ export default function CreateTaskModal({
     const [startDate, setStartDate] = useState('')
     const [endDate, setEndDate] = useState('')
     const [assigneeId, setAssigneeId] = useState<string | null>(null)
+    const [priority, setPriority] = useState<TaskPriority>('NORMALE')
     const [error, setError] = useState('')
     const [loading, setLoading] = useState(false)
 
@@ -51,6 +54,7 @@ export default function CreateTaskModal({
                 description,
                 startDate,
                 endDate,
+                priority,
                 assigneeId,
             })
             onCreated(data)
@@ -104,9 +108,15 @@ export default function CreateTaskModal({
                     </div>
                 </div>
 
-                <div>
-                    <label className="block text-xs font-medium text-slate-600 mb-1.5">{t('createTask.assignee')}</label>
-                    <AssigneePicker members={members} value={assigneeId} onChange={setAssigneeId} fullWidth />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <span className="block text-xs font-medium text-slate-600 mb-1.5">{t('createTask.priority')}</span>
+                        <PriorityPicker value={priority} onChange={setPriority} fullWidth />
+                    </div>
+                    <div>
+                        <span className="block text-xs font-medium text-slate-600 mb-1.5">{t('createTask.assignee')}</span>
+                        <AssigneePicker members={members} value={assigneeId} onChange={setAssigneeId} fullWidth />
+                    </div>
                 </div>
 
                 <div>

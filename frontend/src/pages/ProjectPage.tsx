@@ -16,9 +16,9 @@ import TaskDetailModal from '../components/TaskDetailModal'
 import api from '../services/api'
 import { useProject } from '../hooks/useProject'
 import { useAuthStore } from '../store/authStore'
-import type { Project, ProjectStatus, Subtask, Task, TaskStatus } from '../types'
+import type { Project, ProjectStatus, Task, TaskStatus } from '../types'
 import { apiErrorMessage } from '../utils/apiError'
-import { taskPayload } from '../utils/taskPayload'
+import { taskPayload, type TaskChanges } from '../utils/taskPayload'
 
 type ProjectTab = 'info' | 'planning' | 'tasks'
 
@@ -130,13 +130,13 @@ export default function ProjectPage() {
         if (problem) setActionError(problem)
     }
 
-    function handleTaskSave(taskId: string, changes: { startDate: string; endDate: string; assigneeId: string | null }) {
+    function handleTaskSave(taskId: string, changes: TaskChanges) {
         return saveTask(taskId, changes, t('projectPage.errors.saveTask'))
     }
 
     async function saveTask(
         taskId: string,
-        changes: { status?: TaskStatus; assigneeId?: string | null; startDate?: string; endDate?: string },
+        changes: TaskChanges,
         fallbackMessage: string
     ): Promise<string | null> {
         const task = tasks.find((t) => t.id === taskId)
@@ -151,20 +151,8 @@ export default function ProjectPage() {
         }
     }
 
-    function updateTask(taskId: string, change: (task: Task) => Task) {
-        setTasks((prev) => prev.map((t) => (t.id === taskId ? change(t) : t)))
-    }
-
-    function handleSubtaskAdded(taskId: string, subtask: Subtask) {
-        updateTask(taskId, (t) => ({ ...t, subtasks: [...t.subtasks, subtask] }))
-    }
-
-    function handleSubtaskToggled(taskId: string, subtask: Subtask) {
-        updateTask(taskId, (t) => ({ ...t, subtasks: t.subtasks.map((s) => (s.id === subtask.id ? subtask : s)) }))
-    }
-
-    function handleSubtaskDeleted(taskId: string, subtaskId: string) {
-        updateTask(taskId, (t) => ({ ...t, subtasks: t.subtasks.filter((s) => s.id !== subtaskId) }))
+    function handleTaskChanged(task: Task) {
+        setTasks((prev) => prev.map((t) => (t.id === task.id ? task : t)))
     }
 
     function handleArchiveTask(taskId: string) {
@@ -361,9 +349,7 @@ export default function ProjectPage() {
                     members={members}
                     onSave={handleTaskSave}
                     onClose={() => setSelectedTaskId(null)}
-                    onSubtaskAdded={handleSubtaskAdded}
-                    onSubtaskToggled={handleSubtaskToggled}
-                    onSubtaskDeleted={handleSubtaskDeleted}
+                    onTaskChanged={handleTaskChanged}
                 />
             )}
         </div>

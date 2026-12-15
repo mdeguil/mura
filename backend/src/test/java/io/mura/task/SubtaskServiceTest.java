@@ -9,6 +9,8 @@ import io.mura.project.ProjectRepository;
 import io.mura.project.ProjectRole;
 import io.mura.support.Fixtures;
 import io.mura.task.dto.CreateSubtaskRequest;
+import io.mura.task.dto.ReorderSubtasksRequest;
+import io.mura.task.dto.SubtaskResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -16,6 +18,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -61,24 +64,103 @@ class SubtaskServiceTest {
     }
 
     @Test
-    void createAddsAnOpenSubtaskToTheTask() {
+    void createAddsAnOpenSubtaskAtTheEndOfTheList() {
+        aliceReachesTheTask();
+        Fixtures.subtask(task, "Esquisser", true);
+
+        var updated = service.create(alice.getId(), project.getId(), task.getId(), new CreateSubtaskRequest("Relire"));
+
+        assertThat(updated.subtasks()).extracting(SubtaskResponse::name).containsExactly("Esquisser", "Relire");
+        assertThat(updated.subtasks().get(1).done()).isFalse();
+        assertThat(task.getSubtasks().get(1).getPosition()).isEqualTo(1);
+        verify(subtaskRepository).save(any(Subtask.class));
+    }
+
+    @Test
+    void addingASubtaskToAFinishedTaskSendsItBackToEnCours() {
+        task.setStatus(TaskStatus.TERMINE);
         aliceReachesTheTask();
 
-        var created = service.create(alice.getId(), project.getId(), task.getId(), new CreateSubtaskRequest("Relire"));
+        var updated = service.create(alice.getId(), project.getId(), task.getId(), new CreateSubtaskRequest("Oubli"));
 
-        assertThat(created.name()).isEqualTo("Relire");
-        assertThat(created.done()).isFalse();
-        verify(subtaskRepository).save(any(Subtask.class));
+        assertThat(updated.status()).isEqualTo(TaskStatus.EN_COURS);
+        assertThat(task.getStatusHistory()).singleElement().satisfies(change -> {
+            assertThat(change.getFromStatus()).isEqualTo(TaskStatus.TERMINE);
+            assertThat(change.getToStatus()).isEqualTo(TaskStatus.EN_COURS);
+        });
     }
 
     @Test
     void toggleFlipsDoneBothWays() {
         aliceReachesTheTask();
         Subtask subtask = Fixtures.subtask(task, "Relire", false);
-        when(subtaskRepository.findById(subtask.getId())).thenReturn(Optional.of(subtask));
 
-        assertThat(service.toggle(alice.getId(), project.getId(), task.getId(), subtask.getId()).done()).isTrue();
-        assertThat(service.toggle(alice.getId(), project.getId(), task.getId(), subtask.getId()).done()).isFalse();
+        assertThat(service.toggle(alice.getId(), project.getId(), task.getId(), subtask.getId()).subtasks().get(0).done())
+                .isTrue();
+        assertThat(service.toggle(alice.getId(), project.getId(), task.getId(), subtask.getId()).subtasks().get(0).done())
+                .isFalse();
+        assertThat(task.getStatus()).isEqualTo(TaskStatus.EN_COURS);
+    }
+
+    @Test
+    void reopeningASubtaskOfAFinishedTaskSendsItBackToEnCours() {
+        task.setStatus(TaskStatus.TERMINE);
+        aliceReachesTheTask();
+        Subtask subtask = Fixtures.subtask(task, "Relire", true);
+
+        var updated = service.toggle(alice.getId(), project.getId(), task.getId(), subtask.getId());
+
+        assertThat(updated.status()).isEqualTo(TaskStatus.EN_COURS);
+    }
+
+    @Test
+    void renameChangesOnlyTheName() {
+        aliceReachesTheTask();
+        Subtask subtask = Fixtures.subtask(task, "Relire", true);
+
+        var updated = service.rename(alice.getId(), project.getId(), task.getId(), subtask.getId(),
+                new CreateSubtaskRequest("Relire la v2"));
+
+        assertThat(updated.subtasks()).singleElement().satisfies(s -> {
+            assertThat(s.name()).isEqualTo("Relire la v2");
+            assertThat(s.done()).isTrue();
+        });
+    }
+
+    @Test
+    void reorderPutsTheSubtasksInTheOrderGiven() {
+        aliceReachesTheTask();
+        Subtask a = Fixtures.subtask(task, "A", false);
+        Subtask b = Fixtures.subtask(task, "B", false);
+        Subtask c = Fixtures.subtask(task, "C", false);
+
+        var updated = service.reorder(alice.getId(), project.getId(), task.getId(),
+                new ReorderSubtasksRequest(List.of(c.getId(), a.getId(), b.getId())));
+
+        assertThat(updated.subtasks()).extracting(SubtaskResponse::name).containsExactly("C", "A", "B");
+        assertThat(c.getPosition()).isZero();
+        assertThat(a.getPosition()).isEqualTo(1);
+        assertThat(b.getPosition()).isEqualTo(2);
+    }
+
+    @Test
+    void reorderRefusesAListThatIsNotExactlyTheTasksSubtasks() {
+        aliceReachesTheTask();
+        Subtask a = Fixtures.subtask(task, "A", false);
+        Subtask b = Fixtures.subtask(task, "B", false);
+
+        for (List<UUID> wrong : List.of(
+                List.of(a.getId()),
+                List.of(a.getId(), a.getId()),
+                List.of(a.getId(), b.getId(), UUID.randomUUID()),
+                List.of(a.getId(), UUID.randomUUID()))) {
+            assertThatThrownBy(() -> service.reorder(alice.getId(), project.getId(), task.getId(),
+                    new ReorderSubtasksRequest(wrong)))
+                    .isInstanceOfSatisfying(ApiException.class,
+                            e -> assertThat(e.getStatus()).isEqualTo(HttpStatus.CONFLICT));
+        }
+        assertThat(a.getPosition()).isZero();
+        assertThat(b.getPosition()).isEqualTo(1);
     }
 
     @Test
@@ -86,23 +168,23 @@ class SubtaskServiceTest {
         aliceReachesTheTask();
         Task other = Fixtures.task(project, "Autre", TaskStatus.A_FAIRE);
         Subtask foreign = Fixtures.subtask(other, "Ailleurs", false);
-        when(subtaskRepository.findById(foreign.getId())).thenReturn(Optional.of(foreign));
 
         assertThatThrownBy(() -> service.delete(alice.getId(), project.getId(), task.getId(), foreign.getId()))
                 .isInstanceOfSatisfying(ApiException.class,
                         e -> assertThat(e.getStatus()).isEqualTo(HttpStatus.NOT_FOUND));
-        verify(subtaskRepository, never()).delete(any());
+        assertThat(other.getSubtasks()).hasSize(1);
     }
 
     @Test
-    void deleteRemovesTheSubtask() {
+    void deleteRemovesTheSubtaskAndTheOthersMoveUp() {
         aliceReachesTheTask();
-        Subtask subtask = Fixtures.subtask(task, "Relire", true);
-        when(subtaskRepository.findById(subtask.getId())).thenReturn(Optional.of(subtask));
+        Subtask first = Fixtures.subtask(task, "Relire", true);
+        Subtask second = Fixtures.subtask(task, "Valider", false);
 
-        service.delete(alice.getId(), project.getId(), task.getId(), subtask.getId());
+        var updated = service.delete(alice.getId(), project.getId(), task.getId(), first.getId());
 
-        verify(subtaskRepository).delete(subtask);
+        assertThat(updated.subtasks()).extracting(SubtaskResponse::name).containsExactly("Valider");
+        assertThat(second.getPosition()).isZero();
     }
 
     @Test

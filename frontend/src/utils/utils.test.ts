@@ -3,7 +3,7 @@ import { apiErrorField, apiErrorMessage } from './apiError'
 import { projectGlassBackground, projectGradient, projectGradientStops } from './color'
 import { initialPlanningMonth } from './planning'
 import { PROJECT_STATUS_LABELS, projectTypeLabel } from './projectMeta'
-import { NEXT_TASK_STATUS, TASK_STATUS_ICONS, TASK_STATUS_LABELS } from './taskMeta'
+import { byPriorityThenStart, NEXT_TASK_STATUS, TASK_STATUS_ICONS, TASK_STATUS_LABELS } from './taskMeta'
 import { taskPayload } from './taskPayload'
 import { apiError, networkError, task, user } from '../test/fixtures'
 
@@ -88,9 +88,19 @@ describe('taskPayload', () => {
             name: 'Maquettes',
             description: 'Accueil',
             status: 'EN_COURS',
+            priority: 'NORMALE',
             startDate: '2026-03-01',
             endDate: '2026-03-10',
             assigneeId: alice.id,
+        })
+    })
+
+    it('changes the name, the description and the priority when asked', () => {
+        expect(taskPayload(base, { name: 'Maquettes v2', description: '', priority: 'URGENTE' })).toMatchObject({
+            name: 'Maquettes v2',
+            description: '',
+            priority: 'URGENTE',
+            status: 'EN_COURS',
         })
     })
 
@@ -111,7 +121,24 @@ describe('labels and statuses', () => {
         expect(Object.keys(TASK_STATUS_LABELS)).toEqual(Object.keys(TASK_STATUS_ICONS))
     })
 
-    it('only ever moves a task forward, and Terminé is final', () => {
+    it('puts the most pressing tasks first, then the earliest', () => {
+        const tasks = [
+            task('Normale tôt', { startDate: '2026-01-01' }),
+            task('Basse', { priority: 'BASSE', startDate: '2025-01-01' }),
+            task('Urgente', { priority: 'URGENTE', startDate: '2026-06-01' }),
+            task('Normale tard', { startDate: '2026-02-01' }),
+            task('Haute', { priority: 'HAUTE' }),
+        ]
+        expect([...tasks].sort(byPriorityThenStart).map((t) => t.name)).toEqual([
+            'Urgente',
+            'Haute',
+            'Normale tôt',
+            'Normale tard',
+            'Basse',
+        ])
+    })
+
+    it("moves a task forward with the board's quick button", () => {
         expect(NEXT_TASK_STATUS.A_FAIRE).toBe('EN_COURS')
         expect(NEXT_TASK_STATUS.EN_COURS).toBe('TERMINE')
         expect(NEXT_TASK_STATUS.TERMINE).toBeUndefined()

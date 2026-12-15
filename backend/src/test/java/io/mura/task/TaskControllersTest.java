@@ -3,7 +3,6 @@ package io.mura.task;
 import io.mura.common.exception.ApiException;
 import io.mura.support.ControllerTestSupport;
 import io.mura.support.Fixtures;
-import io.mura.task.dto.SubtaskResponse;
 import io.mura.task.dto.TaskResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
@@ -75,17 +74,28 @@ class TaskControllersTest {
             mvc.perform(withJson(post("/api/projects/{p}/tasks", PROJECT),
                             Map.of("name", "Maquettes", "startDate", "2026-03-01", "endDate", "2026-03-10")))
                     .andExpect(status().isCreated())
-                    .andExpect(jsonPath("$.status").value("A_FAIRE"));
+                    .andExpect(jsonPath("$.status").value("A_FAIRE"))
+                    .andExpect(jsonPath("$.priority").value("NORMALE"));
         }
 
         @Test
         void aRefusedStatusChangeIsAConflict() throws Exception {
             when(taskService.update(eq(ME), eq(PROJECT), eq(TASK), any()))
-                    .thenThrow(new ApiException(HttpStatus.CONFLICT, "Cette tâche ne peut pas passer à ce statut."));
+                    .thenThrow(new ApiException(HttpStatus.CONFLICT, "error.task.subtasksFirst"));
 
             mvc.perform(withJson(put("/api/projects/{p}/tasks/{t}", PROJECT, TASK),
-                            Map.of("name", "Maquettes", "status", "TERMINE", "startDate", "2026-03-01", "endDate", "2026-03-10")))
+                            Map.of("name", "Maquettes", "status", "TERMINE", "priority", "NORMALE",
+                                    "startDate", "2026-03-01", "endDate", "2026-03-10")))
                     .andExpect(status().isConflict());
+        }
+
+        @Test
+        void anEditNeedsAPriority() throws Exception {
+            mvc.perform(withJson(put("/api/projects/{p}/tasks/{t}", PROJECT, TASK),
+                            Map.of("name", "Maquettes", "status", "A_FAIRE", "startDate", "2026-03-01", "endDate", "2026-03-10")))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.field").value("priority"));
+            verifyNoInteractions(taskService);
         }
 
         @Test
@@ -121,17 +131,35 @@ class TaskControllersTest {
         }
 
         @Test
-        void creatingTogglingAndDeleting() throws Exception {
-            when(subtaskService.create(eq(ME), eq(PROJECT), eq(TASK), any())).thenReturn(new SubtaskResponse(subtaskId, "Relire", false));
-            when(subtaskService.toggle(ME, PROJECT, TASK, subtaskId)).thenReturn(new SubtaskResponse(subtaskId, "Relire", true));
+        void everyChangeAnswersWithTheTask() throws Exception {
+            when(subtaskService.create(eq(ME), eq(PROJECT), eq(TASK), any())).thenReturn(aTask());
+            when(subtaskService.toggle(ME, PROJECT, TASK, subtaskId)).thenReturn(aTask());
+            when(subtaskService.rename(eq(ME), eq(PROJECT), eq(TASK), eq(subtaskId), any())).thenReturn(aTask());
+            when(subtaskService.reorder(eq(ME), eq(PROJECT), eq(TASK), any())).thenReturn(aTask());
+            when(subtaskService.delete(ME, PROJECT, TASK, subtaskId)).thenReturn(aTask());
 
             mvc.perform(withJson(post("/api/projects/{p}/tasks/{t}/subtasks", PROJECT, TASK), Map.of("name", "Relire")))
-                    .andExpect(status().isCreated());
+                    .andExpect(status().isCreated())
+                    .andExpect(jsonPath("$.name").value("Maquettes"));
             mvc.perform(patch("/api/projects/{p}/tasks/{t}/subtasks/{s}/toggle", PROJECT, TASK, subtaskId))
-                    .andExpect(jsonPath("$.done").value(true));
+                    .andExpect(jsonPath("$.name").value("Maquettes"));
+            mvc.perform(withJson(put("/api/projects/{p}/tasks/{t}/subtasks/{s}", PROJECT, TASK, subtaskId),
+                            Map.of("name", "Relire la v2")))
+                    .andExpect(status().isOk());
+            mvc.perform(withJson(put("/api/projects/{p}/tasks/{t}/subtasks/order", PROJECT, TASK),
+                            Map.of("subtaskIds", List.of(subtaskId))))
+                    .andExpect(status().isOk());
             mvc.perform(delete("/api/projects/{p}/tasks/{t}/subtasks/{s}", PROJECT, TASK, subtaskId))
-                    .andExpect(status().isNoContent());
+                    .andExpect(status().isOk());
             verify(subtaskService).delete(ME, PROJECT, TASK, subtaskId);
+            verify(subtaskService).reorder(eq(ME), eq(PROJECT), eq(TASK), any());
+        }
+
+        @Test
+        void aRenameNeedsAName() throws Exception {
+            mvc.perform(withJson(put("/api/projects/{p}/tasks/{t}/subtasks/{s}", PROJECT, TASK, subtaskId), Map.of("name", "")))
+                    .andExpect(status().isBadRequest());
+            verifyNoInteractions(subtaskService);
         }
     }
 }

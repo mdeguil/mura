@@ -240,10 +240,13 @@ export interface Project {
 }
 
 /**
- * Where a task stands. It only moves forward, one stage at a time; TERMINE
- * is final.
+ * Where a task stands. It can go to any other status, back included;
+ * TERMINE needs every subtask ticked.
  */
 export type TaskStatus = 'A_FAIRE' | 'EN_COURS' | 'TERMINE'
+
+/** How pressing a task is, from the least to the most. */
+export type TaskPriority = 'BASSE' | 'NORMALE' | 'HAUTE' | 'URGENTE'
 
 /** A step of a task. */
 export interface Subtask {
@@ -277,6 +280,8 @@ export interface Task {
   description?: string
   /** Where it stands. */
   status: TaskStatus
+  /** How pressing it is. */
+  priority: TaskPriority
   /** Its first day, as `YYYY-MM-DD`. */
   startDate: string
   /** Its last day, as `YYYY-MM-DD`. */
@@ -285,7 +290,7 @@ export interface Task {
   archived: boolean
   /** Who is in charge, if anyone. */
   assignee: User | null
-  /** Its subtasks, oldest first. */
+  /** Its subtasks, in the order the team chose. */
   subtasks: Subtask[]
   /** Its status changes, oldest first, the creation included. */
   statusHistory: StatusChange[]

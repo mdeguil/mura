@@ -1,5 +1,5 @@
 import i18n from '../i18n'
-import type { TaskStatus } from '../types'
+import type { Task, TaskPriority, TaskStatus } from '../types'
 
 /** The task statuses, in the order a task goes through them. */
 export const TASK_STATUSES: TaskStatus[] = ['A_FAIRE', 'EN_COURS', 'TERMINE']
@@ -50,9 +50,9 @@ export const TASK_STATUS_ICON_ACTIVE_CLASSES: Record<TaskStatus, string> = {
 }
 
 /**
- * The status a task moves to next. A task can only move forward through the
- * pipeline (À faire -> En cours -> Terminé), never backward and never
- * skipping a stage. Terminé has no next stage: it's final.
+ * The status the board's quick button moves a task to: the next stage of
+ * À faire -> En cours -> Terminé. Any other move, back included, is made
+ * from the task's dialog.
  */
 export const NEXT_TASK_STATUS: Partial<Record<TaskStatus, TaskStatus>> = {
     A_FAIRE: 'EN_COURS',
@@ -89,3 +89,52 @@ export const TASK_ADVANCE_CLASSES: Record<TaskStatus, string> = {
  * apart is no difference at all.
  */
 export const TASK_ADVANCE_BLOCKED = 'border border-dashed border-slate-300 bg-transparent text-slate-300 cursor-not-allowed'
+
+/** The priorities, from the most pressing to the least, as the menus list them. */
+export const TASK_PRIORITIES: TaskPriority[] = ['URGENTE', 'HAUTE', 'NORMALE', 'BASSE']
+
+/** What each priority is called on screen, read when the screen draws it. */
+export const TASK_PRIORITY_LABELS: Record<TaskPriority, string> = {
+    get BASSE() {
+        return i18n.t('tasks.priority.BASSE')
+    },
+    get NORMALE() {
+        return i18n.t('tasks.priority.NORMALE')
+    },
+    get HAUTE() {
+        return i18n.t('tasks.priority.HAUTE')
+    },
+    get URGENTE() {
+        return i18n.t('tasks.priority.URGENTE')
+    },
+}
+
+/** The badge colours of each priority. */
+export const TASK_PRIORITY_CLASSES: Record<TaskPriority, string> = {
+    BASSE: 'border-slate-200 bg-slate-50 text-slate-500',
+    NORMALE: 'border-border-strong bg-surface-muted text-slate-600',
+    HAUTE: 'border-amber-200 bg-amber-50 text-amber-700',
+    URGENTE: 'border-red-200 bg-red-50 text-red-700',
+}
+
+/** The symbol of each priority, so it is told apart without reading or seeing colours. */
+export const TASK_PRIORITY_ICONS: Record<TaskPriority, string> = {
+    BASSE: '↓',
+    NORMALE: '–',
+    HAUTE: '↑',
+    URGENTE: '‼',
+}
+
+/** How pressing each priority is, the higher the more. */
+const PRIORITY_RANK: Record<TaskPriority, number> = { BASSE: 0, NORMALE: 1, HAUTE: 2, URGENTE: 3 }
+
+/**
+ * The order of a board column: the most pressing first, then by start date.
+ *
+ * @param a a task
+ * @param b another
+ * @returns a negative number when a comes first
+ */
+export function byPriorityThenStart(a: Task, b: Task): number {
+    return PRIORITY_RANK[b.priority] - PRIORITY_RANK[a.priority] || a.startDate.localeCompare(b.startDate)
+}

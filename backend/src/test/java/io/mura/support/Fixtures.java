@@ -92,6 +92,7 @@ public final class Fixtures {
         subtask.setTask(task);
         subtask.setName(name);
         subtask.setDone(done);
+        subtask.setPosition(task.getSubtasks().size());
         task.getSubtasks().add(subtask);
         return subtask;
     }
