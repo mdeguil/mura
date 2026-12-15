@@ -208,7 +208,7 @@ public class AuthController {
      *
      * @param userId the signed-in account
      * @return 200 with the projects handed over or deleted, the groups
-     *         deleted and the tasks left without assignee
+     *         deleted and the number of tasks they were in charge of
      */
     @GetMapping("/me/deletion-preview")
     public ResponseEntity<AccountDeletionPreview> deletionPreview(@AuthenticationPrincipal UUID userId) {

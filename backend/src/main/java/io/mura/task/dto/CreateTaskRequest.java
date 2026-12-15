@@ -7,6 +7,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -18,8 +19,8 @@ import java.util.UUID;
  * @param priority how pressing it is, or null for {@link TaskPriority#NORMALE}
  * @param startDate its first day
  * @param endDate its last day
- * @param assigneeId who is in charge, or null for nobody yet; the service
- *        checks they are on the project's team
+ * @param assigneeIds who is in charge, up to 20 people, or null or empty
+ *        for nobody yet; the service checks they are on the project's team
  */
 public record CreateTaskRequest(
         @NotBlank(message = "{validation.task.nameRequired}")
@@ -39,5 +40,6 @@ public record CreateTaskRequest(
         @NotNull(message = "{validation.task.endRequired}")
         LocalDate endDate,
 
-        UUID assigneeId
+        @Size(max = 20, message = "{validation.task.tooManyAssignees}")
+        List<@NotNull UUID> assigneeIds
 ) {}

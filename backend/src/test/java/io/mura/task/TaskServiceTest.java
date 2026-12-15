@@ -3,6 +3,7 @@ package io.mura.task;
 import io.mura.common.exception.ApiException;
 import io.mura.member.User;
 import io.mura.member.UserRepository;
+import io.mura.member.dto.UserResponse;
 import io.mura.project.Project;
 import io.mura.project.ProjectAccessGuard;
 import io.mura.project.ProjectMemberRepository;
@@ -29,6 +30,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -99,26 +101,54 @@ class TaskServiceTest {
         when(projectMemberRepository.existsByProjectIdAndUserId(project.getId(), outsider)).thenReturn(false);
 
         assertThatThrownBy(() -> service.create(alice.getId(), project.getId(), new CreateTaskRequest(
-                "Maquettes", null, null, null, LocalDate.parse("2026-03-01"), LocalDate.parse("2026-03-10"), outsider)))
+                "Maquettes", null, null, null, LocalDate.parse("2026-03-01"), LocalDate.parse("2026-03-10"), List.of(outsider))))
                 .isInstanceOfSatisfying(ApiException.class,
                         e -> assertThat(e.getStatus()).isEqualTo(HttpStatus.CONFLICT));
         verify(taskRepository, never()).save(any());
     }
 
     @Test
-    void createResolvesAnAssigneeWhoIsAMember() {
+    void createPutsSeveralMembersInChargeSortedByName() {
         aliceIsAMember();
         User bob = Fixtures.user("bob");
-        when(projectMemberRepository.existsByProjectIdAndUserId(project.getId(), bob.getId())).thenReturn(true);
-        when(userRepository.findById(bob.getId())).thenReturn(Optional.of(bob));
+        when(projectMemberRepository.existsByProjectIdAndUserId(eq(project.getId()), any())).thenReturn(true);
+        when(userRepository.findAllById(any())).thenReturn(List.of(bob, alice));
 
         TaskResponse created = service.create(alice.getId(), project.getId(), new CreateTaskRequest(
                 "Maquettes", null, TaskStatus.EN_COURS, TaskPriority.URGENTE, LocalDate.parse("2026-03-01"),
-                LocalDate.parse("2026-03-10"), bob.getId()));
+                LocalDate.parse("2026-03-10"), List.of(bob.getId(), alice.getId(), bob.getId())));
 
-        assertThat(created.assignee().username()).isEqualTo("bob");
+        assertThat(created.assignees()).extracting(UserResponse::username).containsExactly("alice", "bob");
         assertThat(created.status()).isEqualTo(TaskStatus.EN_COURS);
         assertThat(created.priority()).isEqualTo(TaskPriority.URGENTE);
+    }
+
+    @Test
+    void oneOutsiderAmongThePeopleInChargeRefusesTheWholeChange() {
+        aliceIsAMember();
+        Task task = existing(TaskStatus.A_FAIRE);
+        task.getAssignees().add(alice);
+        UUID outsider = UUID.randomUUID();
+        when(projectMemberRepository.existsByProjectIdAndUserId(project.getId(), alice.getId())).thenReturn(true);
+        when(projectMemberRepository.existsByProjectIdAndUserId(project.getId(), outsider)).thenReturn(false);
+
+        assertThatThrownBy(() -> service.update(alice.getId(), project.getId(), task.getId(), new UpdateTaskRequest(
+                "Maquettes", null, TaskStatus.A_FAIRE, TaskPriority.NORMALE,
+                LocalDate.parse("2026-03-01"), LocalDate.parse("2026-03-10"), List.of(alice.getId(), outsider))))
+                .isInstanceOfSatisfying(ApiException.class,
+                        e -> assertThat(e.getStatus()).isEqualTo(HttpStatus.CONFLICT));
+        assertThat(task.getAssignees()).containsExactly(alice);
+    }
+
+    @Test
+    void anEmptyListLeavesTheTaskToNobody() {
+        aliceIsAMember();
+        Task task = existing(TaskStatus.A_FAIRE);
+        task.getAssignees().add(alice);
+
+        TaskResponse updated = service.update(alice.getId(), project.getId(), task.getId(), update(TaskStatus.A_FAIRE));
+
+        assertThat(updated.assignees()).isEmpty();
     }
 
     @Test
@@ -273,6 +303,6 @@ class TaskServiceTest {
     void unassignMemberClearsTheirTasksInThatProjectOnly() {
         service.unassignMember(project.getId(), alice.getId());
 
-        verify(taskRepository).clearAssignee(project.getId(), alice.getId());
+        verify(taskRepository).removeAssignee(project.getId(), alice.getId());
     }
 }

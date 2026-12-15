@@ -288,8 +288,8 @@ export interface Task {
   endDate: string
   /** Whether it is archived. */
   archived: boolean
-  /** Who is in charge, if anyone. */
-  assignee: User | null
+  /** Who is in charge, by name; empty for nobody. */
+  assignees: User[]
   /** Its subtasks, in the order the team chose. */
   subtasks: Subtask[]
   /** Its status changes, oldest first, the creation included. */

@@ -106,8 +106,8 @@ export const fr = {
         leaveTitle: 'Quitter le projet',
         removeTitle: 'Retirer {{name}} du projet',
         leaveBody:
-            'Tu perdras l’accès aux tâches et au planning. Les tâches dont tu étais responsable restent au projet, sans personne en charge.',
-        removeBody: 'Cette personne perdra l’accès au projet. Ses tâches restent, sans personne en charge.',
+            'Tu perdras l’accès aux tâches et au planning. Les tâches dont tu étais responsable restent au projet, avec leurs autres responsables s’il y en a.',
+        removeBody: 'Cette personne perdra l’accès au projet. Ses tâches restent, avec leurs autres responsables s’il y en a.',
         leaveNote: "Mot pour l'équipe",
         removeNote: 'Mot pour la personne',
         leaveNoteHint: 'Les responsables du projet recevront ce message. Tu peux le vider.',
@@ -226,8 +226,8 @@ export const en: typeof fr = {
         leaveTitle: 'Leave the project',
         removeTitle: 'Remove {{name}} from the project',
         leaveBody:
-            'You will lose access to the tasks and the planning. The tasks you were in charge of stay in the project, with nobody in charge.',
-        removeBody: 'This person will lose access to the project. Their tasks stay, with nobody in charge.',
+            'You will lose access to the tasks and the planning. The tasks you were in charge of stay in the project, with the others in charge of them, if any.',
+        removeBody: 'This person will lose access to the project. Their tasks stay, with the others in charge of them, if any.',
         leaveNote: 'A word for the team',
         removeNote: 'A word for the person',
         leaveNoteHint: "The project's owners will receive this message. You can clear it.",

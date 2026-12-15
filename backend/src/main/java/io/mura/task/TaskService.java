@@ -15,7 +15,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -75,7 +78,8 @@ public class TaskService {
      * @param request the task
      * @return the task
      * @throws ApiException 404 if the project does not exist, 403 if the
-     *         caller is not on it, 409 if the assignee is not on it
+     *         caller is not on it, 409 if one of the people put in charge
+     *         is not on it
      */
     @Transactional
     public TaskResponse create(UUID userId, UUID projectId, CreateTaskRequest request) {
@@ -89,7 +93,7 @@ public class TaskService {
         task.setPriority(request.priority() != null ? request.priority() : TaskPriority.NORMALE);
         task.setStartDate(request.startDate());
         task.setEndDate(request.endDate());
-        task.setAssignee(resolveAssignee(projectId, request.assigneeId()));
+        task.setAssignees(resolveAssignees(projectId, request.assigneeIds()));
         task.getStatusHistory().add(statusChange(task, null, task.getStatus()));
         taskRepository.save(task);
 
@@ -108,8 +112,8 @@ public class TaskService {
      * @return the task
      * @throws ApiException 404 if the project or the task does not exist,
      *         403 if the caller is not on the team; 409 if it reaches
-     *         Terminé with a subtask still open, or if the assignee is not
-     *         on the team
+     *         Terminé with a subtask still open, or if one of the people
+     *         put in charge is not on the team
      */
     @Transactional
     public TaskResponse update(UUID userId, UUID projectId, UUID taskId, UpdateTaskRequest request) {
@@ -127,7 +131,7 @@ public class TaskService {
         task.setPriority(request.priority());
         task.setStartDate(request.startDate());
         task.setEndDate(request.endDate());
-        task.setAssignee(resolveAssignee(projectId, request.assigneeId()));
+        task.setAssignees(resolveAssignees(projectId, request.assigneeIds()));
 
         return TaskResponse.from(task);
     }
@@ -192,31 +196,34 @@ public class TaskService {
     }
 
     /**
-     * Called when someone leaves a project: their tasks stay, but they are
-     * no longer the person in charge of them.
+     * Called when someone leaves a project: their tasks stay, with whoever
+     * else is in charge of them, but they are no longer among those people.
      *
      * @param projectId the project
      * @param userId the person leaving
      */
     @Transactional
     public void unassignMember(UUID projectId, UUID userId) {
-        taskRepository.clearAssignee(projectId, userId);
+        taskRepository.removeAssignee(projectId, userId);
     }
 
-    private User resolveAssignee(UUID projectId, UUID assigneeId) {
-        if (assigneeId == null) {
-            return null;
+    private Set<User> resolveAssignees(UUID projectId, List<UUID> assigneeIds) {
+        if (assigneeIds == null || assigneeIds.isEmpty()) {
+            return new HashSet<>();
         }
 
-        if (!projectMemberRepository.existsByProjectIdAndUserId(projectId, assigneeId)) {
-            throw new ApiException(
-                    HttpStatus.CONFLICT,
-                    "error.task.assigneeNotMember"
-            );
+        Set<UUID> ids = new LinkedHashSet<>(assigneeIds);
+        for (UUID id : ids) {
+            if (!projectMemberRepository.existsByProjectIdAndUserId(projectId, id)) {
+                throw new ApiException(HttpStatus.CONFLICT, "error.task.assigneeNotMember");
+            }
         }
 
-        return userRepository.findById(assigneeId)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "error.directory.userNotFound"));
+        List<User> users = userRepository.findAllById(ids);
+        if (users.size() != ids.size()) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "error.directory.userNotFound");
+        }
+        return new HashSet<>(users);
     }
 
     /**

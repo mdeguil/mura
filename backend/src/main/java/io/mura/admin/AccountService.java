@@ -244,7 +244,7 @@ public class AccountService {
                 userGroupRepository.findAllByOwnerId(targetId).stream()
                         .map(UserGroup::getName)
                         .toList(),
-                taskRepository.countByAssigneeId(targetId)
+                taskRepository.countAssignedTo(targetId)
         );
     }
 

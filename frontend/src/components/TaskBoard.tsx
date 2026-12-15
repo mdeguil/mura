@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { format } from 'date-fns'
 import { dateLocale } from '../utils/dates'
+import AvatarStack from './AvatarStack'
 import UserAvatar from './UserAvatar'
 import type { Task, TaskStatus } from '../types'
 import {
@@ -127,11 +128,18 @@ export default function TaskBoard({
                                                 </p>
                                             )}
                                             <div className="flex items-center gap-1.5 mt-2">
-                                                {task.assignee ? (
+                                                {task.assignees.length === 1 ? (
                                                     <>
-                                                        <UserAvatar user={task.assignee} size="sm" />
+                                                        <UserAvatar user={task.assignees[0]} size="sm" />
                                                         <span className="text-xs text-slate-500 truncate">
-                                                            {task.assignee.username}
+                                                            {task.assignees[0].username}
+                                                        </span>
+                                                    </>
+                                                ) : task.assignees.length > 1 ? (
+                                                    <>
+                                                        <AvatarStack users={task.assignees} />
+                                                        <span className="text-xs text-slate-500 truncate">
+                                                            {task.assignees.map((a) => a.username).join(', ')}
                                                         </span>
                                                     </>
                                                 ) : (

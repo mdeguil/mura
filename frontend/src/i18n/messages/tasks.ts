@@ -15,8 +15,11 @@ export const fr = {
             URGENTE: 'Urgente',
         },
         assignee: {
-            choose: 'Choisir le responsable',
+            choose: 'Choisir les responsables',
             nobody: 'Personne',
+            count_one: '{{count}} responsable',
+            count_other: '{{count}} responsables',
+            done: 'OK',
         },
     },
     planning: {
@@ -49,6 +52,9 @@ export const en: typeof fr = {
         assignee: {
             choose: 'Choose who is in charge',
             nobody: 'Nobody',
+            count_one: '{{count}} person in charge',
+            count_other: '{{count}} people in charge',
+            done: 'Done',
         },
     },
     planning: {
