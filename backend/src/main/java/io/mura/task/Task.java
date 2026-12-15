@@ -29,7 +29,7 @@ import java.util.UUID;
 
 /**
  * A task of a project, spanning a start and an end date, with a priority,
- * its subtasks and the history of its status. Any member of the project works on it.
+ * its subtasks in the order the team chose, and the history of its status. Any member of the project works on it.
  * Archived tasks leave the board and the planning; only an archived task
  * can be deleted.
  */
@@ -76,7 +76,7 @@ public class Task {
     private User assignee;
 
     @OneToMany(mappedBy = "task", cascade = CascadeType.ALL, orphanRemoval = true)
-    @OrderBy("createdAt ASC")
+    @OrderBy("position ASC")
     private List<Subtask> subtasks = new ArrayList<>();
 
     @OneToMany(mappedBy = "task", cascade = CascadeType.ALL, orphanRemoval = true)

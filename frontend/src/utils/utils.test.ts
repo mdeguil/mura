@@ -95,8 +95,13 @@ describe('taskPayload', () => {
         })
     })
 
-    it('changes the priority when asked', () => {
-        expect(taskPayload(base, { priority: 'URGENTE' })).toMatchObject({ priority: 'URGENTE', status: 'EN_COURS' })
+    it('changes the name, the description and the priority when asked', () => {
+        expect(taskPayload(base, { name: 'Maquettes v2', description: '', priority: 'URGENTE' })).toMatchObject({
+            name: 'Maquettes v2',
+            description: '',
+            priority: 'URGENTE',
+            status: 'EN_COURS',
+        })
     })
 
     it('keeps the assignee through a status change and clears it only when asked', () => {
@@ -133,7 +138,7 @@ describe('labels and statuses', () => {
         ])
     })
 
-    it('only ever moves a task forward, and Terminé is final', () => {
+    it("moves a task forward with the board's quick button", () => {
         expect(NEXT_TASK_STATUS.A_FAIRE).toBe('EN_COURS')
         expect(NEXT_TASK_STATUS.EN_COURS).toBe('TERMINE')
         expect(NEXT_TASK_STATUS.TERMINE).toBeUndefined()

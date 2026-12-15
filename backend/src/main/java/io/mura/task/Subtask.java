@@ -18,8 +18,8 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * A step of a task, ticked off or not. A task cannot reach Terminé while
- * any of its subtasks is still open.
+ * A step of a task, ticked off or not, at its place in the task's list. A
+ * task cannot reach Terminé while any of its subtasks is still open.
  */
 @Entity
 @Table(name = "subtasks")
@@ -41,6 +41,10 @@ public class Subtask {
 
     @Column(nullable = false)
     private boolean done;
+
+    /** Its place among the task's subtasks, from 0. */
+    @Column(nullable = false)
+    private int position;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;

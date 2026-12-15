@@ -1,6 +1,9 @@
 import type { Task, TaskPriority, TaskStatus } from '../types'
 
-type TaskChanges = {
+/** The fields of a task that can be changed; those left out keep their value. */
+export type TaskChanges = {
+    name?: string
+    description?: string
     priority?: TaskPriority
     status?: TaskStatus
     assigneeId?: string | null
@@ -21,8 +24,8 @@ type TaskChanges = {
  */
 export function taskPayload(task: Task, changes: TaskChanges = {}) {
     return {
-        name: task.name,
-        description: task.description,
+        name: changes.name ?? task.name,
+        description: changes.description ?? task.description,
         status: changes.status ?? task.status,
         priority: changes.priority ?? task.priority,
         startDate: changes.startDate ?? task.startDate,

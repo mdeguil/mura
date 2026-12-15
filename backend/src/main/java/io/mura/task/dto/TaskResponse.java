@@ -22,7 +22,7 @@ import java.util.UUID;
  * @param endDate its last day
  * @param archived whether it is archived
  * @param assignee who is in charge, or null
- * @param subtasks its subtasks, oldest first
+ * @param subtasks its subtasks, in their order
  * @param statusHistory its status changes, oldest first, the creation
  *        included
  */

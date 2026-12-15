@@ -50,9 +50,9 @@ export const TASK_STATUS_ICON_ACTIVE_CLASSES: Record<TaskStatus, string> = {
 }
 
 /**
- * The status a task moves to next. A task can only move forward through the
- * pipeline (À faire -> En cours -> Terminé), never backward and never
- * skipping a stage. Terminé has no next stage: it's final.
+ * The status the board's quick button moves a task to: the next stage of
+ * À faire -> En cours -> Terminé. Any other move, back included, is made
+ * from the task's dialog.
  */
 export const NEXT_TASK_STATUS: Partial<Record<TaskStatus, TaskStatus>> = {
     A_FAIRE: 'EN_COURS',

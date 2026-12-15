@@ -152,41 +152,59 @@ class TaskServiceTest {
                 .extracting(TaskResponse::name).containsExactly("Vieux lot");
     }
 
+    @ParameterizedTest(name = "{0} -> {1}")
+    @CsvSource({
+            "A_FAIRE, A_FAIRE",
+            "A_FAIRE, EN_COURS",
+            "A_FAIRE, TERMINE",
+            "EN_COURS, A_FAIRE",
+            "EN_COURS, TERMINE",
+            "TERMINE, EN_COURS",
+            "TERMINE, A_FAIRE",
+            "TERMINE, TERMINE"
+    })
+    void aTaskMovesToAnyStatusBackIncluded(TaskStatus from, TaskStatus to) {
+        aliceIsAMember();
+        Task task = existing(from);
+
+        assertThat(service.update(alice.getId(), project.getId(), task.getId(), update(to)).status()).isEqualTo(to);
+    }
+
     @Test
-    void anEditChangesThePriority() {
+    void goingBackIsRecordedInTheHistory() {
+        aliceIsAMember();
+        Task task = existing(TaskStatus.TERMINE);
+
+        service.update(alice.getId(), project.getId(), task.getId(), update(TaskStatus.EN_COURS));
+
+        assertThat(task.getStatusHistory()).singleElement().satisfies(change -> {
+            assertThat(change.getFromStatus()).isEqualTo(TaskStatus.TERMINE);
+            assertThat(change.getToStatus()).isEqualTo(TaskStatus.EN_COURS);
+        });
+    }
+
+    @Test
+    void anEditChangesTheNameTheDescriptionAndThePriority() {
         aliceIsAMember();
         Task task = existing(TaskStatus.A_FAIRE);
 
         TaskResponse updated = service.update(alice.getId(), project.getId(), task.getId(), new UpdateTaskRequest(
-                "Maquettes", null, TaskStatus.A_FAIRE, TaskPriority.HAUTE,
+                "Maquettes v2", "Avec la charte", TaskStatus.A_FAIRE, TaskPriority.HAUTE,
                 LocalDate.parse("2026-03-01"), LocalDate.parse("2026-03-10"), null));
 
+        assertThat(updated.name()).isEqualTo("Maquettes v2");
+        assertThat(updated.description()).isEqualTo("Avec la charte");
         assertThat(updated.priority()).isEqualTo(TaskPriority.HAUTE);
     }
 
-    @ParameterizedTest(name = "{0} -> {1} autorisé : {2}")
-    @CsvSource({
-            "A_FAIRE, A_FAIRE, true",
-            "A_FAIRE, EN_COURS, true",
-            "A_FAIRE, TERMINE, false",
-            "EN_COURS, TERMINE, true",
-            "EN_COURS, A_FAIRE, false",
-            "TERMINE, TERMINE, true",
-            "TERMINE, EN_COURS, false",
-            "TERMINE, A_FAIRE, false"
-    })
-    void aTaskOnlyMovesForwardOneStageAtATime(TaskStatus from, TaskStatus to, boolean allowed) {
+    @Test
+    void aTaskAlreadyFinishedWithAnOpenSubtaskCanStillBeEdited() {
         aliceIsAMember();
-        Task task = existing(from);
+        Task task = existing(TaskStatus.TERMINE);
+        Fixtures.subtask(task, "Oubliée", false);
 
-        if (allowed) {
-            assertThat(service.update(alice.getId(), project.getId(), task.getId(), update(to)).status())
-                    .isEqualTo(to);
-        } else {
-            assertThatThrownBy(() -> service.update(alice.getId(), project.getId(), task.getId(), update(to)))
-                    .isInstanceOfSatisfying(ApiException.class,
-                            e -> assertThat(e.getStatus()).isEqualTo(HttpStatus.CONFLICT));
-        }
+        assertThat(service.update(alice.getId(), project.getId(), task.getId(), update(TaskStatus.TERMINE)).status())
+                .isEqualTo(TaskStatus.TERMINE);
     }
 
     @Test

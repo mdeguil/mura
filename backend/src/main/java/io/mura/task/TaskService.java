@@ -15,10 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
-import java.util.EnumSet;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -28,12 +25,6 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 public class TaskService {
-
-    private static final Map<TaskStatus, Set<TaskStatus>> ALLOWED_STATUS_TRANSITIONS = Map.of(
-            TaskStatus.A_FAIRE, EnumSet.of(TaskStatus.A_FAIRE, TaskStatus.EN_COURS),
-            TaskStatus.EN_COURS, EnumSet.of(TaskStatus.EN_COURS, TaskStatus.TERMINE),
-            TaskStatus.TERMINE, EnumSet.of(TaskStatus.TERMINE)
-    );
 
     private final TaskRepository taskRepository;
     private final ProjectAccessGuard access;
@@ -107,7 +98,8 @@ public class TaskService {
 
     /**
      * Replaces the whole task: fields left out of the request are cleared,
-     * not kept. A change of status is recorded in the task's history.
+     * not kept. The status may go to any other, back included; a change of
+     * status is recorded in the task's history.
      *
      * @param userId a member of the project
      * @param projectId the project
@@ -115,30 +107,23 @@ public class TaskService {
      * @param request the task's new state
      * @return the task
      * @throws ApiException 404 if the project or the task does not exist,
-     *         403 if the caller is not on the team; 409 if the status goes
-     *         backward or skips a stage, if it reaches Terminé with a
-     *         subtask still open, or if the assignee is not on the team
+     *         403 if the caller is not on the team; 409 if it reaches
+     *         Terminé with a subtask still open, or if the assignee is not
+     *         on the team
      */
     @Transactional
     public TaskResponse update(UUID userId, UUID projectId, UUID taskId, UpdateTaskRequest request) {
         access.requireMembership(userId, projectId);
         Task task = requireTaskInProject(projectId, taskId);
 
-        if (!ALLOWED_STATUS_TRANSITIONS.get(task.getStatus()).contains(request.status())) {
-            throw new ApiException(HttpStatus.CONFLICT, "error.task.badStatus");
-        }
-
-        if (request.status() == TaskStatus.TERMINE && task.getSubtasks().stream().anyMatch(s -> !s.isDone())) {
+        boolean finishing = request.status() == TaskStatus.TERMINE && task.getStatus() != TaskStatus.TERMINE;
+        if (finishing && task.getSubtasks().stream().anyMatch(s -> !s.isDone())) {
             throw new ApiException(HttpStatus.CONFLICT, "error.task.subtasksFirst");
         }
 
-        if (request.status() != task.getStatus()) {
-            task.getStatusHistory().add(statusChange(task, task.getStatus(), request.status()));
-        }
-
+        moveTo(task, request.status());
         task.setName(request.name());
         task.setDescription(request.description());
-        task.setStatus(request.status());
         task.setPriority(request.priority());
         task.setStartDate(request.startDate());
         task.setEndDate(request.endDate());
@@ -234,7 +219,22 @@ public class TaskService {
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "error.directory.userNotFound"));
     }
 
-    private TaskStatusChange statusChange(Task task, TaskStatus from, TaskStatus to) {
+    /**
+     * Moves a task to a status and records the step in its history. Nothing
+     * happens if it is there already.
+     *
+     * @param task the task
+     * @param status where it goes
+     */
+    static void moveTo(Task task, TaskStatus status) {
+        if (task.getStatus() == status) {
+            return;
+        }
+        task.getStatusHistory().add(statusChange(task, task.getStatus(), status));
+        task.setStatus(status);
+    }
+
+    private static TaskStatusChange statusChange(Task task, TaskStatus from, TaskStatus to) {
         TaskStatusChange change = new TaskStatusChange();
         change.setTask(task);
         change.setFromStatus(from);
