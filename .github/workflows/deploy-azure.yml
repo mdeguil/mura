@@ -96,6 +96,28 @@ jobs:
           script: |
             set -e
             cd /srv/mura
+            # Back up before anything changes: a new version can migrate the
+            # database. A failed or empty dump stops the deploy here. The last
+            # five are kept, apart from the daily mura-* backups (backup.md).
+            mkdir -p sauvegardes
+            rm -f sauvegardes/*.part
+            stamp=$(date +%F-%H%M%S)
+            dump="sauvegardes/avant-deploiement-$stamp.dump"
+            files="sauvegardes/avant-deploiement-fichiers-$stamp.tar.gz"
+            if docker compose ps --status running --services | grep -qx db; then
+              docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > "$dump.part"
+              test -s "$dump.part"
+              mv "$dump.part" "$dump"
+              echo "Database backed up to $dump"
+            fi
+            if docker compose ps --status running --services | grep -qx backend \
+              && docker compose exec -T backend test -d /data/uploads; then
+              docker compose exec -T backend tar -C /data/uploads -czf - . > "$files.part"
+              mv "$files.part" "$files"
+              echo "Note files backed up to $files"
+            fi
+            ls -1t sauvegardes/avant-deploiement-[0-9]*.dump 2>/dev/null | tail -n +6 | xargs -r rm --
+            ls -1t sauvegardes/avant-deploiement-fichiers-*.tar.gz 2>/dev/null | tail -n +6 | xargs -r rm --
             git fetch --quiet origin
             git checkout --quiet --detach "$SHA"
             echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
