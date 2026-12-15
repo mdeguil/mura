@@ -11,6 +11,9 @@ export const fr = {
         lockedTab: "Accepte l'invitation pour accéder à cette vue",
         tasksCount: 'Tâches ({{count}})',
         newTask: '+ Nouvelle tâche',
+        export: '⬇ Exporter (.xlsx)',
+        exporting: 'Export…',
+        exportHint: 'Télécharger toutes les tâches du projet dans un fichier Excel, qui s’ouvre aussi dans Google Sheets',
         errors: {
             accept: "Impossible d'accepter cette invitation.",
             decline: 'Impossible de refuser cette invitation.',
@@ -20,6 +23,7 @@ export const fr = {
             archiveTask: "Impossible d'archiver cette tâche.",
             restoreTask: 'Impossible de restaurer cette tâche.',
             deleteTask: 'Impossible de supprimer cette tâche.',
+            export: "Impossible d'exporter les tâches.",
         },
         deleteTask: {
             title: 'Supprimer définitivement « {{name}} » ?',
@@ -130,6 +134,9 @@ export const en: typeof fr = {
         lockedTab: 'Accept the invitation to open this view',
         tasksCount: 'Tasks ({{count}})',
         newTask: '+ New task',
+        export: '⬇ Export (.xlsx)',
+        exporting: 'Exporting…',
+        exportHint: "Download all the project's tasks as an Excel file, which Google Sheets opens too",
         errors: {
             accept: 'This invitation could not be accepted.',
             decline: 'This invitation could not be declined.',
@@ -139,6 +146,7 @@ export const en: typeof fr = {
             archiveTask: 'This task could not be archived.',
             restoreTask: 'This task could not be restored.',
             deleteTask: 'This task could not be deleted.',
+            export: 'The tasks could not be exported.',
         },
         deleteTask: {
             title: 'Delete “{{name}}” for good?',
