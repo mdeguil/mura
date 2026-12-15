@@ -18,6 +18,7 @@ export const fr = {
         legalNotice: 'Mentions légales',
         privacy: 'Confidentialité',
         website: 'Le site de Mura',
+        version: 'Mura {{version}}',
     },
     theme: {
         toLight: 'Passer en thème clair',
@@ -50,6 +51,7 @@ export const en: typeof fr = {
         legalNotice: 'Legal notice',
         privacy: 'Privacy',
         website: "Mura's website",
+        version: 'Mura {{version}}',
     },
     theme: {
         toLight: 'Switch to the light theme',

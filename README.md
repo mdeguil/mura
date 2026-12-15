@@ -102,6 +102,10 @@ Then:
 
 The browser only ever talks to the frontend: nginx forwards `/api` to the backend, which is not exposed on its own. [docs/en/code-guide.md](docs/en/code-guide.md) explains how the code is organised and the conventions it follows.
 
+## 🗒️ Changelog
+
+What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
+
 ## 🤝 Contributing
 
 Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting a PR.

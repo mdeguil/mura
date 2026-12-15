@@ -44,6 +44,7 @@ export default function LegalLinks({
                 </a>
             </nav>
             <LanguageSwitch variant="list" />
+            <span className="text-[11px] text-slate-400">{t('footer.version', { version: __APP_VERSION__ })}</span>
         </div>
     )
 }

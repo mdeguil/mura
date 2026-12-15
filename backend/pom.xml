@@ -13,7 +13,7 @@
 
     <groupId>io.mura</groupId>
     <artifactId>mura-backend</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>1.0.1</version>
     <name>mura-backend</name>
     <description>Mura - Self-hosted project management backend</description>
 

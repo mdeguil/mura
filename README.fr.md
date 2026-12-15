@@ -102,6 +102,10 @@ Ensuite :
 
 Le navigateur ne parle qu'au frontend : nginx transmet `/api` au backend, qui n'est jamais exposé seul. [docs/fr/code-guide.md](docs/fr/code-guide.md) explique comment le code est organisé et les règles qu'il suit.
 
+## 🗒️ Versions
+
+Ce qui a changé à chaque version est dans le [journal des versions](CHANGELOG.fr.md).
+
 ## 🤝 Contribuer
 
 Les contributions sont les bienvenues ! Lisez [CONTRIBUTING.md](CONTRIBUTING.md) avant de proposer une pull request.
