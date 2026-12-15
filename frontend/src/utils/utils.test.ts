@@ -4,6 +4,7 @@ import { projectGlassBackground, projectGradient, projectGradientStops } from '.
 import { initialPlanningMonth } from './planning'
 import { PROJECT_STATUS_LABELS, projectTypeLabel } from './projectMeta'
 import { byPriorityThenStart, NEXT_TASK_STATUS, TASK_STATUS_ICONS, TASK_STATUS_LABELS } from './taskMeta'
+import { fileNameFrom } from './download'
 import { taskPayload } from './taskPayload'
 import { apiError, networkError, task, user } from '../test/fixtures'
 
@@ -144,5 +145,19 @@ describe('labels and statuses', () => {
         expect(NEXT_TASK_STATUS.A_FAIRE).toBe('EN_COURS')
         expect(NEXT_TASK_STATUS.EN_COURS).toBe('TERMINE')
         expect(NEXT_TASK_STATUS.TERMINE).toBeUndefined()
+    })
+})
+
+describe('fileNameFrom', () => {
+    it('prefers the UTF-8 name, which keeps its accents', () => {
+        expect(
+            fileNameFrom(`attachment; filename="Refonte-t=?UTF-8?Q?=C3=A2ches?=.xlsx"; filename*=UTF-8''Refonte-t%C3%A2ches.xlsx`, 'x')
+        ).toBe('Refonte-tâches.xlsx')
+    })
+
+    it('falls back to the plain name, then to the default', () => {
+        expect(fileNameFrom('attachment; filename="plan.xlsx"', 'x')).toBe('plan.xlsx')
+        expect(fileNameFrom(undefined, 'défaut.xlsx')).toBe('défaut.xlsx')
+        expect(fileNameFrom('attachment', 'défaut.xlsx')).toBe('défaut.xlsx')
     })
 })

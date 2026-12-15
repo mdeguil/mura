@@ -6,6 +6,7 @@ import { dateLocale } from '../utils/dates'
 import Navbar from '../components/Navbar'
 import DeleteOwnAccountDialog from '../components/DeleteOwnAccountDialog'
 import api from '../services/api'
+import { saveBlob } from '../utils/download'
 import { apiErrorMessage } from '../utils/apiError'
 import { useAuthStore } from '../store/authStore'
 
@@ -28,12 +29,7 @@ export default function AccountPage() {
         setExporting(true)
         try {
             const { data } = await api.get<Blob>('/auth/me/export', { responseType: 'blob' })
-            const url = URL.createObjectURL(data)
-            const link = document.createElement('a')
-            link.href = url
-            link.download = t('account.exportFile')
-            link.click()
-            URL.revokeObjectURL(url)
+            saveBlob(data, t('account.exportFile'))
         } catch (err) {
             setExportError(apiErrorMessage(err, t('account.exportFailed')))
         } finally {
