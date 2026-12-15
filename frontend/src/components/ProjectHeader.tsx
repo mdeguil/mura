@@ -33,18 +33,18 @@ export default function ProjectHeader({
 }) {
     const { t } = useTranslation()
     return (
-        <div className="mt-4 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
+        <div className="mt-4 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+            <div className="flex items-center gap-3 min-w-0">
                 <span
                     className="w-2 h-9 rounded-full shrink-0"
                     style={{ background: projectGlassBackground(project.color) }}
                 />
-                <div>
-                    <h1 className="text-xl font-semibold text-slate-800">{project.name}</h1>
+                <div className="min-w-0">
+                    <h1 className="text-xl font-semibold text-slate-800 break-words">{project.name}</h1>
                     <p className="text-sm text-slate-500">{projectTypeLabel(project.type)}</p>
                 </div>
             </div>
-            <div className="flex items-center gap-3 shrink-0">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3 sm:shrink-0">
                 <ProjectStatusPicker status={project.status} canEdit={canManage} onChange={onStatusChange} />
                 {canManage && (
                     <button

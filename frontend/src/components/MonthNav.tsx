@@ -36,7 +36,7 @@ export default function MonthNav({
             >
                 ‹
             </button>
-            <span className="text-sm font-semibold text-slate-800 capitalize min-w-[9rem] text-center">
+            <span className="text-sm font-semibold text-slate-800 capitalize min-w-[7rem] sm:min-w-[9rem] text-center">
                 {label ?? format(month, 'MMMM yyyy', { locale: dateLocale() })}
             </span>
             <button
@@ -48,7 +48,7 @@ export default function MonthNav({
             </button>
             <button
                 onClick={() => onChange(() => startOfMonth(new Date()))}
-                className="ml-2 h-7 px-2.5 rounded-lg border border-border-strong text-xs text-slate-600 hover:border-brand-500 transition"
+                className="ml-1 sm:ml-2 h-7 px-2.5 rounded-lg border border-border-strong text-xs text-slate-600 hover:border-brand-500 transition"
             >
                 {t('planning.today')}
             </button>

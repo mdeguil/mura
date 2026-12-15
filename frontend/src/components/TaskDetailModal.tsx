@@ -273,7 +273,7 @@ export default function TaskDetailModal({
                         />
                     </div>
 
-                    <span className="text-slate-400 mb-2">→</span>
+                    <span className="hidden sm:inline text-slate-400 mb-2" aria-hidden="true">→</span>
 
                     <div>
                         <label htmlFor="task-end" className="block text-[11px] font-medium text-slate-500 mb-1">

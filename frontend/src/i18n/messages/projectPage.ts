@@ -54,6 +54,7 @@ export const fr = {
         archived_other: '· {{count}} archivées',
     },
     board: {
+        label: 'Tableau des tâches, une colonne par statut',
         archived: 'Archivé ({{count}})',
         restore: 'Restaurer',
         restoreAction: '↩ Restaurer',
@@ -176,6 +177,7 @@ export const en: typeof fr = {
         archived_other: '· {{count}} archived',
     },
     board: {
+        label: 'Task board, one column per status',
         archived: 'Archived ({{count}})',
         restore: 'Restore',
         restoreAction: '↩ Restore',

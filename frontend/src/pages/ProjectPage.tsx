@@ -290,7 +290,7 @@ export default function ProjectPage() {
                                     />
                                 ) : (
                                     <>
-                                        <div className="flex items-center justify-between mb-4">
+                                        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                                             <h2 className="text-sm font-semibold text-slate-800">
                                                 {t('projectPage.tasksCount', { count: tasks.length })}
                                             </h2>
