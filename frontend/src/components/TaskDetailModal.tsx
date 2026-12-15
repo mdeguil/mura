@@ -4,8 +4,9 @@ import { format } from 'date-fns'
 import { dateLocale } from '../utils/dates'
 import api from '../services/api'
 import AssigneePicker from './AssigneePicker'
+import PriorityPicker from './PriorityPicker'
 import Modal from './Modal'
-import type { Member, Subtask, Task } from '../types'
+import type { Member, Subtask, Task, TaskPriority } from '../types'
 import { apiErrorMessage } from '../utils/apiError'
 import { TASK_STATUS_BAR_CLASSES, TASK_STATUS_CLASSES, TASK_STATUS_LABELS } from '../utils/taskMeta'
 
@@ -33,10 +34,10 @@ export default function TaskDetailModal({
     members: Member[]
     /** Called to close the dialog. */
     onClose: () => void
-    /** Saves the dates and the responsable; resolves to what went wrong, or `null` once saved. */
+    /** Saves the dates, the priority and the responsable; resolves to what went wrong, or `null` once saved. */
     onSave: (
         taskId: string,
-        changes: { startDate: string; endDate: string; assigneeId: string | null }
+        changes: { startDate: string; endDate: string; priority: TaskPriority; assigneeId: string | null }
     ) => Promise<string | null>
     /** Called with the task and the subtask just added to it. */
     onSubtaskAdded: (taskId: string, subtask: Subtask) => void
@@ -52,6 +53,7 @@ export default function TaskDetailModal({
     const [start, setStart] = useState(task.startDate)
     const [end, setEnd] = useState(task.endDate)
     const [assigneeId, setAssigneeId] = useState(task.assignee?.id ?? null)
+    const [priority, setPriority] = useState<TaskPriority>(task.priority)
     const [dateError, setDateError] = useState('')
     const [savingDates, setSavingDates] = useState(false)
     const [subtaskError, setSubtaskError] = useState('')
@@ -64,6 +66,7 @@ export default function TaskDetailModal({
     const changed =
         start !== task.startDate ||
         end !== task.endDate ||
+        priority !== task.priority ||
         assigneeId !== (task.assignee?.id ?? null)
 
     function editDates(nextStart: string, nextEnd: string) {
@@ -76,6 +79,7 @@ export default function TaskDetailModal({
         setStart(task.startDate)
         setEnd(task.endDate)
         setAssigneeId(task.assignee?.id ?? null)
+        setPriority(task.priority)
         setDateError('')
     }
 
@@ -94,7 +98,7 @@ export default function TaskDetailModal({
         setDateError('')
         setSavingDates(true)
         try {
-            const problem = await onSave(task.id, { startDate: start, endDate: end, assigneeId })
+            const problem = await onSave(task.id, { startDate: start, endDate: end, priority, assigneeId })
             if (problem) {
                 discard()
                 setDateError(problem)
@@ -199,8 +203,10 @@ export default function TaskDetailModal({
                     {dateError}
                 </p>
             )}
-            <div className="flex items-center gap-2 mt-3">
-                <span className="text-xs font-medium text-slate-500">{t('taskDetail.assignee')}</span>
+            <div className="flex flex-wrap items-center gap-2 mt-3">
+                <span className="text-xs font-medium text-slate-500">{t('tasks.priority.label')}</span>
+                <PriorityPicker value={priority} onChange={setPriority} disabled={savingDates} />
+                <span className="text-xs font-medium text-slate-500 ml-2">{t('taskDetail.assignee')}</span>
                 <AssigneePicker
                     members={members}
                     value={assigneeId}

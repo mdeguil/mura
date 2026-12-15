@@ -16,7 +16,7 @@ import TaskDetailModal from '../components/TaskDetailModal'
 import api from '../services/api'
 import { useProject } from '../hooks/useProject'
 import { useAuthStore } from '../store/authStore'
-import type { Project, ProjectStatus, Subtask, Task, TaskStatus } from '../types'
+import type { Project, ProjectStatus, Subtask, Task, TaskPriority, TaskStatus } from '../types'
 import { apiErrorMessage } from '../utils/apiError'
 import { taskPayload } from '../utils/taskPayload'
 
@@ -130,13 +130,16 @@ export default function ProjectPage() {
         if (problem) setActionError(problem)
     }
 
-    function handleTaskSave(taskId: string, changes: { startDate: string; endDate: string; assigneeId: string | null }) {
+    function handleTaskSave(
+        taskId: string,
+        changes: { startDate: string; endDate: string; priority: TaskPriority; assigneeId: string | null }
+    ) {
         return saveTask(taskId, changes, t('projectPage.errors.saveTask'))
     }
 
     async function saveTask(
         taskId: string,
-        changes: { status?: TaskStatus; assigneeId?: string | null; startDate?: string; endDate?: string },
+        changes: { status?: TaskStatus; priority?: TaskPriority; assigneeId?: string | null; startDate?: string; endDate?: string },
         fallbackMessage: string
     ): Promise<string | null> {
         const task = tasks.find((t) => t.id === taskId)

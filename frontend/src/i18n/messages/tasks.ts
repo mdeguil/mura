@@ -6,6 +6,14 @@ export const fr = {
             EN_COURS: 'En cours',
             TERMINE: 'Terminé',
         },
+        priority: {
+            label: 'Priorité',
+            choose: 'Choisir la priorité',
+            BASSE: 'Basse',
+            NORMALE: 'Normale',
+            HAUTE: 'Haute',
+            URGENTE: 'Urgente',
+        },
         assignee: {
             choose: 'Choisir le responsable',
             nobody: 'Personne',
@@ -29,6 +37,14 @@ export const en: typeof fr = {
             A_FAIRE: 'To do',
             EN_COURS: 'In progress',
             TERMINE: 'Done',
+        },
+        priority: {
+            label: 'Priority',
+            choose: 'Choose the priority',
+            BASSE: 'Low',
+            NORMALE: 'Normal',
+            HAUTE: 'High',
+            URGENTE: 'Urgent',
         },
         assignee: {
             choose: 'Choose who is in charge',

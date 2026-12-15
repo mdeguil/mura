@@ -28,8 +28,8 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * A task of a project, spanning a start and an end date, with its subtasks
- * and the history of its status. Any member of the project works on it.
+ * A task of a project, spanning a start and an end date, with a priority,
+ * its subtasks and the history of its status. Any member of the project works on it.
  * Archived tasks leave the board and the planning; only an archived task
  * can be deleted.
  */
@@ -57,6 +57,10 @@ public class Task {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private TaskStatus status;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private TaskPriority priority = TaskPriority.NORMALE;
 
     @Column(name = "start_date", nullable = false)
     private LocalDate startDate;

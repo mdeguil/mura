@@ -3,7 +3,7 @@ import { apiErrorField, apiErrorMessage } from './apiError'
 import { projectGlassBackground, projectGradient, projectGradientStops } from './color'
 import { initialPlanningMonth } from './planning'
 import { PROJECT_STATUS_LABELS, projectTypeLabel } from './projectMeta'
-import { NEXT_TASK_STATUS, TASK_STATUS_ICONS, TASK_STATUS_LABELS } from './taskMeta'
+import { byPriorityThenStart, NEXT_TASK_STATUS, TASK_STATUS_ICONS, TASK_STATUS_LABELS } from './taskMeta'
 import { taskPayload } from './taskPayload'
 import { apiError, networkError, task, user } from '../test/fixtures'
 
@@ -88,10 +88,15 @@ describe('taskPayload', () => {
             name: 'Maquettes',
             description: 'Accueil',
             status: 'EN_COURS',
+            priority: 'NORMALE',
             startDate: '2026-03-01',
             endDate: '2026-03-10',
             assigneeId: alice.id,
         })
+    })
+
+    it('changes the priority when asked', () => {
+        expect(taskPayload(base, { priority: 'URGENTE' })).toMatchObject({ priority: 'URGENTE', status: 'EN_COURS' })
     })
 
     it('keeps the assignee through a status change and clears it only when asked', () => {
@@ -109,6 +114,23 @@ describe('labels and statuses', () => {
     it('has a label for every status', () => {
         expect(Object.values(PROJECT_STATUS_LABELS)).toEqual(['À venir', 'En cours', 'Achevé'])
         expect(Object.keys(TASK_STATUS_LABELS)).toEqual(Object.keys(TASK_STATUS_ICONS))
+    })
+
+    it('puts the most pressing tasks first, then the earliest', () => {
+        const tasks = [
+            task('Normale tôt', { startDate: '2026-01-01' }),
+            task('Basse', { priority: 'BASSE', startDate: '2025-01-01' }),
+            task('Urgente', { priority: 'URGENTE', startDate: '2026-06-01' }),
+            task('Normale tard', { startDate: '2026-02-01' }),
+            task('Haute', { priority: 'HAUTE' }),
+        ]
+        expect([...tasks].sort(byPriorityThenStart).map((t) => t.name)).toEqual([
+            'Urgente',
+            'Haute',
+            'Normale tôt',
+            'Normale tard',
+            'Basse',
+        ])
     })
 
     it('only ever moves a task forward, and Terminé is final', () => {
