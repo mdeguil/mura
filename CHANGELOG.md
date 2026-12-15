@@ -4,6 +4,16 @@
 
 Every version of Mura, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the numbers follow [Semantic Versioning](https://semver.org/): a new feature raises the middle number, a fix the last one.
 
+## [1.2.0]
+
+### Added
+
+- A task can be in the charge of several people, up to 20, all members of the project. The picker ticks people on and off and stays open, so several can be chosen at once; the cards show up to three avatars and every name.
+
+### Changed
+
+- When someone leaves a project or their account is deleted, the tasks they were in charge of stay with the other people in charge, if any. The confirmation dialogs say so.
+
 ## [1.1.0]
 
 ### Added

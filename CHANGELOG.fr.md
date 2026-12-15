@@ -4,6 +4,16 @@
 
 Chaque version de Mura, la plus récente en premier. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et les numéros suivent le [versionnage sémantique](https://semver.org/lang/fr/) : une nouvelle fonctionnalité fait monter le chiffre du milieu, une correction le dernier.
 
+## [1.2.0]
+
+### Ajouté
+
+- Une tâche peut avoir plusieurs responsables, jusqu'à 20, tous membres du projet. Le sélecteur coche et décoche les personnes sans se fermer, pour en choisir plusieurs d'un coup ; les cartes montrent jusqu'à trois avatars et tous les noms.
+
+### Modifié
+
+- Quand quelqu'un quitte un projet ou que son compte est supprimé, les tâches dont il était responsable restent à leurs autres responsables, s'il y en a. Les fenêtres de confirmation le disent.
+
 ## [1.1.0]
 
 ### Ajouté
