@@ -114,7 +114,8 @@ Optional, **Variables** tab: the `VITE_LEGAL_*` variables of [`.env.example`](..
 **Actions > Deploy - Azure > Run workflow**. The workflow ([`deploy-azure.yml`](../../.github/workflows/deploy-azure.yml)):
 
 1. builds the backend and frontend images and publishes them to the GitHub Container Registry (`ghcr.io`);
-2. connects to the VM over SSH, moves `/srv/mura` to the deployed version, pulls the images and restarts Mura.
+2. connects to the VM over SSH and backs up the database and the note files to `/srv/mura/sauvegardes/avant-deploiement-*`. It keeps the last 5 and stops without changing anything if the backup fails. To restore one, follow [backup.md](backup.md#restoring-a-backup);
+3. moves `/srv/mura` to the deployed version, pulls the images and restarts Mura.
 
 The first run takes 5 to 10 minutes. Then open `https://mura-mateo.francecentral.cloudapp.azure.com`: Caddy obtains the certificate on the first visit. Sign up with the address set in `MURA_ADMIN_EMAIL` to become the administrator.
 
