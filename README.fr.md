@@ -34,6 +34,7 @@ L'interface, les messages d'erreur, les e-mails et les notifications existent en
 - 📁 **Projets** — un type, une couleur, une date de début et un statut (*à venir*, *en cours*, *achevé*). Un projet terminé s'archive, puis passe par une corbeille avant d'être supprimé.
 - ✅ **Tâches** — classées par statut puis par priorité (basse, normale, haute, urgente), chacune avec ses dates, un ou plusieurs responsables, des sous-tâches qu'on renomme et réordonne, et l'historique de ses changements de statut.
 - 📊 **Export** — les tâches d'un projet dans un fichier Excel (.xlsx), qui s'ouvre aussi dans Google Sheets.
+- 📝 **Notes** — dans chaque projet, des notes en texte libre avec leurs fichiers : photos et images en aperçu, PDF, documents Office et OpenDocument, CSV, ZIP (10 Mo par fichier).
 - 📅 **Planning** — toutes les tâches sur un calendrier mensuel ou sur un diagramme de Gantt.
 - 👥 **Équipes** — on rejoint un projet sur invitation, valable 14 jours. Chaque membre est propriétaire, administrateur ou membre, et la propriété peut être cédée.
 - 🧑‍🤝‍🧑 **Groupes** — des équipes de personnes menées par un gérant, ajoutées d'un coup à un projet.

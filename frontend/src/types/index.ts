@@ -461,3 +461,30 @@ export interface SignupInvitation {
   /** The account it created, or null if unused or the account is gone. */
   username: string | null
 }
+
+/** A file attached to a note, without its bytes. */
+export interface NoteAttachment {
+  id: string
+  /** The name it was sent with. */
+  name: string
+  /** Its type, as the server decided it from the extension. */
+  contentType: string
+  sizeBytes: number
+  /** Whether it is a picture the page may preview. */
+  image: boolean
+  createdAt: string
+}
+
+/** A note of a project: a title, plain text and files. */
+export interface Note {
+  id: string
+  title: string
+  /** Its text, or null for none. */
+  content: string | null
+  /** Who wrote it; null once their account is gone. */
+  author: User | null
+  /** Its files, oldest first. */
+  attachments: NoteAttachment[]
+  createdAt: string
+  updatedAt: string
+}

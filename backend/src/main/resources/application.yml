@@ -2,6 +2,12 @@ spring:
   application:
     name: mura-backend
 
+  servlet:
+    multipart:
+      # One file per request, the largest a note takes (NoteService).
+      max-file-size: 10MB
+      max-request-size: 11MB
+
   messages:
     basename: messages
     fallback-to-system-locale: false
@@ -65,6 +71,12 @@ mura:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
   mail:
     from: ${MURA_MAIL_FROM:Mura <bonjour@mura.dev>}
+  uploads:
+    # Where the files attached to notes are kept, a folder per project.
+    # Back it up with the database (docs/en/backup.md).
+    dir: ${MURA_UPLOAD_DIR:/data/uploads}
+    # How much those files may weigh in all, per project, in megabytes.
+    project-quota-mb: ${MURA_PROJECT_STORAGE_MB:500}
   app:
     # The address a link in an email has to land on: the browser, not the API.
     url: ${MURA_APP_URL:http://localhost:5173}

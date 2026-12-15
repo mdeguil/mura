@@ -197,7 +197,7 @@ class AuthControllerTest extends ControllerTestSupport {
     void theExportIsServedAsAFileToKeep() throws Exception {
         when(dataExportService.export(ME)).thenReturn(new DataExport(Instant.parse("2026-11-03T10:00:00Z"),
                 new DataExport.Account(ME, "alice", "alice@mura.test", "USER", null, null, null, "fr"),
-                List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of()));
+                List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of()));
 
         mvc.perform(get("/api/auth/me/export"))
                 .andExpect(status().isOk())

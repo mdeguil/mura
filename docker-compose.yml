@@ -51,6 +51,11 @@ services:
       MURA_REGISTRATION: ${MURA_REGISTRATION:-open}
       # Where a link in an email has to land: the browser, not the API.
       MURA_APP_URL: ${MURA_URL:-http://localhost:${FRONTEND_PORT:-5173}}
+      MURA_PROJECT_STORAGE_MB: ${MURA_PROJECT_STORAGE_MB:-500}
+    volumes:
+      # The files attached to notes. Back it up with the database:
+      # docs/en/backup.md.
+      - uploads_data:/data/uploads
     depends_on:
       db:
         condition: service_healthy
@@ -82,3 +87,4 @@ services:
 
 volumes:
   postgres_data:
+  uploads_data:

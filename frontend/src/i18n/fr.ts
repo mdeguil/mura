@@ -5,6 +5,7 @@ import * as common from './messages/common'
 import * as directory from './messages/directory'
 import * as groups from './messages/groups'
 import * as legal from './messages/legal'
+import * as notes from './messages/notes'
 import * as notifications from './messages/notifications'
 import * as people from './messages/people'
 import * as projectPage from './messages/projectPage'
@@ -31,6 +32,7 @@ const fr = {
     ...groups.fr,
     ...legal.fr,
     ...notifications.fr,
+    ...notes.fr,
     ...projectPage.fr,
     ...team.fr,
 }
