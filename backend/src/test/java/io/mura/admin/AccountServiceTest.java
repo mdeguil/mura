@@ -182,7 +182,7 @@ class AccountServiceTest {
         when(projectMemberRepository.findAllForProject(alone.getId()))
                 .thenReturn(List.of(Fixtures.member(alone, bob, ProjectRole.OWNER)));
         when(userGroupRepository.findAllByOwnerId(bob.getId())).thenReturn(List.of(Fixtures.group("Design", bob)));
-        when(taskRepository.countByAssigneeId(bob.getId())).thenReturn(3L);
+        when(taskRepository.countAssignedTo(bob.getId())).thenReturn(3L);
 
         AccountDeletionPreview preview = service.deletionPreview(admin.getId(), bob.getId());
 

@@ -262,7 +262,7 @@ export default function ProjectPage() {
                                     onMemberRemoved={(memberId) => {
                                         setMembers((prev) => prev.filter((m) => m.id !== memberId))
                                         setTasks((prev) =>
-                                            prev.map((t) => (t.assignee?.id === memberId ? { ...t, assignee: null } : t))
+                                            prev.map((t) => ({ ...t, assignees: t.assignees.filter((a) => a.id !== memberId) }))
                                         )
                                     }}
                                 />

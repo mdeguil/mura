@@ -12,6 +12,11 @@ import { apiErrorMessage } from '../utils/apiError'
 import type { TaskChanges } from '../utils/taskPayload'
 import { TASK_STATUS_BAR_CLASSES, TASK_STATUS_CLASSES, TASK_STATUS_LABELS, TASK_STATUSES } from '../utils/taskMeta'
 
+/** Whether a list of ids names the same people as a list of users, in any order. */
+function sameIds(ids: string[], users: { id: string }[]) {
+    return ids.length === users.length && users.every((u) => ids.includes(u.id))
+}
+
 const FIELD =
     'rounded-lg border border-border-strong bg-surface-muted text-sm text-slate-800 placeholder-slate-400 outline-none focus:border-brand-500 transition disabled:opacity-60'
 
@@ -51,7 +56,7 @@ export default function TaskDetailModal({
     const [priority, setPriority] = useState<TaskPriority>(task.priority)
     const [start, setStart] = useState(task.startDate)
     const [end, setEnd] = useState(task.endDate)
-    const [assigneeId, setAssigneeId] = useState(task.assignee?.id ?? null)
+    const [assigneeIds, setAssigneeIds] = useState(() => task.assignees.map((a) => a.id))
     const [formError, setFormError] = useState('')
     const [saving, setSaving] = useState(false)
 
@@ -80,7 +85,7 @@ export default function TaskDetailModal({
         setPriority((v) => (v === was.priority ? task.priority : v))
         setStart((v) => (v === was.startDate ? task.startDate : v))
         setEnd((v) => (v === was.endDate ? task.endDate : v))
-        setAssigneeId((v) => (v === (was.assignee?.id ?? null) ? (task.assignee?.id ?? null) : v))
+        setAssigneeIds((v) => (sameIds(v, was.assignees) ? task.assignees.map((a) => a.id) : v))
     }, [task])
 
     const changed =
@@ -90,7 +95,7 @@ export default function TaskDetailModal({
         priority !== task.priority ||
         start !== task.startDate ||
         end !== task.endDate ||
-        assigneeId !== (task.assignee?.id ?? null)
+        !sameIds(assigneeIds, task.assignees)
 
     function discard() {
         setName(task.name)
@@ -99,7 +104,7 @@ export default function TaskDetailModal({
         setPriority(task.priority)
         setStart(task.startDate)
         setEnd(task.endDate)
-        setAssigneeId(task.assignee?.id ?? null)
+        setAssigneeIds(task.assignees.map((a) => a.id))
         setFormError('')
     }
 
@@ -133,7 +138,7 @@ export default function TaskDetailModal({
                 priority,
                 startDate: start,
                 endDate: end,
-                assigneeId,
+                assigneeIds,
             })
             if (problem) setFormError(problem)
         } finally {
@@ -288,7 +293,7 @@ export default function TaskDetailModal({
 
                 <div className="flex items-center gap-2 mt-3">
                     <span className="text-xs font-medium text-slate-500">{t('taskDetail.assignee')}</span>
-                    <AssigneePicker members={members} value={assigneeId} onChange={(next) => setAssigneeId(next)} />
+                    <AssigneePicker members={members} value={assigneeIds} onChange={setAssigneeIds} />
                 </div>
 
                 <label htmlFor="task-description" className="block text-[11px] font-medium text-slate-500 mt-4 mb-1">

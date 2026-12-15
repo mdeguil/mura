@@ -12,17 +12,17 @@ import java.util.UUID;
 public interface TaskRepository extends JpaRepository<Task, UUID> {
 
     /**
-     * A project's tasks, active or archived. The assignee is fetched with the
-     * rows: the board and both planning views show it on every card, which
-     * would otherwise be one query per task.
+     * A project's tasks, active or archived. The people in charge are
+     * fetched with the rows: the board shows them on every card, which would
+     * otherwise be one query per task.
      *
      * @param projectId the project
      * @param archived true for the archived tasks, false for the others
      * @return the tasks, by start date
      */
     @Query("""
-            SELECT t FROM Task t
-            LEFT JOIN FETCH t.assignee
+            SELECT DISTINCT t FROM Task t
+            LEFT JOIN FETCH t.assignees
             WHERE t.project.id = :projectId AND t.archived = :archived
             ORDER BY t.startDate ASC
             """)
@@ -31,21 +31,26 @@ public interface TaskRepository extends JpaRepository<Task, UUID> {
     /**
      * How many tasks a person is in charge of, across projects.
      *
-     * @param assigneeId the person
-     * @return the number of tasks assigned to them
+     * @param userId the person
+     * @return the number of tasks they are one of the people in charge of
      */
-    long countByAssigneeId(UUID assigneeId);
+    @Query("SELECT COUNT(t) FROM Task t JOIN t.assignees a WHERE a.id = :userId")
+    long countAssignedTo(@Param("userId") UUID userId);
 
     /**
-     * Leaves a project's tasks without assignee where they were one person's,
-     * once that person leaves the team: the tasks stay, nobody is in charge.
+     * Takes a person off the tasks of a project, once they leave its team:
+     * the tasks stay, with whoever else is in charge of them.
      *
      * @param projectId the project
      * @param userId the person leaving
      */
     @Modifying(clearAutomatically = true, flushAutomatically = true)
-    @Query("UPDATE Task t SET t.assignee = null WHERE t.project.id = :projectId AND t.assignee.id = :userId")
-    void clearAssignee(@Param("projectId") UUID projectId, @Param("userId") UUID userId);
+    @Query(value = """
+            DELETE FROM task_assignees
+            WHERE user_id = :userId
+              AND task_id IN (SELECT id FROM tasks WHERE project_id = :projectId)
+            """, nativeQuery = true)
+    void removeAssignee(@Param("projectId") UUID projectId, @Param("userId") UUID userId);
 
     /**
      * Every task a person is in charge of, across projects, for the export
@@ -57,7 +62,8 @@ public interface TaskRepository extends JpaRepository<Task, UUID> {
     @Query("""
             SELECT t FROM Task t
             JOIN FETCH t.project
-            WHERE t.assignee.id = :userId
+            JOIN t.assignees a
+            WHERE a.id = :userId
             ORDER BY t.startDate
             """)
     List<Task> findAllAssignedTo(@Param("userId") UUID userId);

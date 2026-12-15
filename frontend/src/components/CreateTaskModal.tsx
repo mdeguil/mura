@@ -33,7 +33,7 @@ export default function CreateTaskModal({
     const [description, setDescription] = useState('')
     const [startDate, setStartDate] = useState('')
     const [endDate, setEndDate] = useState('')
-    const [assigneeId, setAssigneeId] = useState<string | null>(null)
+    const [assigneeIds, setAssigneeIds] = useState<string[]>([])
     const [priority, setPriority] = useState<TaskPriority>('NORMALE')
     const [error, setError] = useState('')
     const [loading, setLoading] = useState(false)
@@ -55,7 +55,7 @@ export default function CreateTaskModal({
                 startDate,
                 endDate,
                 priority,
-                assigneeId,
+                assigneeIds,
             })
             onCreated(data)
             onClose()
@@ -115,7 +115,7 @@ export default function CreateTaskModal({
                     </div>
                     <div>
                         <span className="block text-xs font-medium text-slate-600 mb-1.5">{t('createTask.assignee')}</span>
-                        <AssigneePicker members={members} value={assigneeId} onChange={setAssigneeId} fullWidth />
+                        <AssigneePicker members={members} value={assigneeIds} onChange={setAssigneeIds} fullWidth />
                     </div>
                 </div>
 
