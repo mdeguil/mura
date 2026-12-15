@@ -15,7 +15,7 @@ import java.util.List;
  *        account
  * @param groupsDeleted the groups the account runs, which go with it
  * @param tasksUnassigned how many tasks stay where they are and simply lose
- *        their assignee
+ *        this person from those in charge of them
  */
 public record AccountDeletionPreview(
         String username,

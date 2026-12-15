@@ -431,7 +431,8 @@ public class ProjectService {
 
     /**
      * Takes someone off the team, or lets them leave when actor and member
-     * are the same person. Their tasks stay and lose their assignee. Someone
+     * are the same person. Their tasks stay, without them among the people
+     * in charge. Someone
      * removed is told why, with the optional message; someone leaving tells
      * the owner and the admins.
      *

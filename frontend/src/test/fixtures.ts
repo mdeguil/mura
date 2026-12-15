@@ -70,7 +70,7 @@ export function task(name: string, extra: Partial<Task> = {}): Task {
         startDate: '2026-03-01',
         endDate: '2026-03-10',
         archived: false,
-        assignee: null,
+        assignees: [],
         subtasks: [],
         statusHistory: [],
         ...extra,

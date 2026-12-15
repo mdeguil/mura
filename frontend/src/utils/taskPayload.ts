@@ -6,7 +6,7 @@ export type TaskChanges = {
     description?: string
     priority?: TaskPriority
     status?: TaskStatus
-    assigneeId?: string | null
+    assigneeIds?: string[]
     startDate?: string
     endDate?: string
 }
@@ -14,12 +14,12 @@ export type TaskChanges = {
 /**
  * The body of a task update. The task endpoint takes a full representation,
  * so every field has to be resent on any change. Building the body here
- * keeps a status update from silently dropping the assignee (and the other
- * way round).
+ * keeps a status update from silently dropping the people in charge (and
+ * the other way round).
  *
  * @param task the task as it stands
- * @param changes the fields to change; `assigneeId: null` unassigns, while
- *        leaving it out keeps the current assignee
+ * @param changes the fields to change; `assigneeIds: []` leaves the task to
+ *        nobody, while leaving it out keeps the people in charge
  * @returns the full body for `PUT /projects/{id}/tasks/{taskId}`
  */
 export function taskPayload(task: Task, changes: TaskChanges = {}) {
@@ -30,6 +30,6 @@ export function taskPayload(task: Task, changes: TaskChanges = {}) {
         priority: changes.priority ?? task.priority,
         startDate: changes.startDate ?? task.startDate,
         endDate: changes.endDate ?? task.endDate,
-        assigneeId: changes.assigneeId !== undefined ? changes.assigneeId : (task.assignee?.id ?? null),
+        assigneeIds: changes.assigneeIds ?? task.assignees.map((a) => a.id),
     }
 }

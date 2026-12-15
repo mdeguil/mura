@@ -11,6 +11,8 @@ import type { Subtask, Task } from '../types'
 vi.mock('../services/api')
 
 const alice = user('alice')
+const bob = user('bob')
+const carol = user('carol')
 
 function subtask(name: string, done = false): Subtask {
     return { id: `sub-${name}`, name, done }
@@ -23,7 +25,7 @@ function Dialog({ initial, onSave }: { initial: Task; onSave: (id: string, chang
         <TaskDetailModal
             task={current}
             projectId="p1"
-            members={[member(alice)]}
+            members={[member(alice), member(bob), member(carol)]}
             onClose={() => {}}
             onSave={onSave}
             onTaskChanged={setCurrent}
@@ -122,6 +124,56 @@ describe('TaskDetailModal', () => {
         expect(screen.getByText('Créée en « À faire »')).toBeInTheDocument()
         expect(screen.getByText('À faire → Terminé')).toBeInTheDocument()
         expect(screen.getByText('Terminé → En cours')).toBeInTheDocument()
+    })
+})
+
+describe('several people in charge', () => {
+    it('picks several people in one go and saves them all', async () => {
+        const user = userEvent.setup()
+        const onSave = vi.fn().mockResolvedValue(null)
+        render(<Dialog initial={task('Maquettes', { assignees: [alice] })} onSave={onSave} />)
+
+        await user.click(screen.getByRole('button', { name: /alice/ }))
+        await user.click(screen.getByRole('option', { name: /carol/ }))
+        await user.click(screen.getByRole('option', { name: /bob/ }))
+        expect(screen.getByRole('option', { name: /alice/ })).toHaveAttribute('aria-selected', 'true')
+        await user.click(screen.getByRole('button', { name: 'OK' }))
+        expect(screen.getByText('3 responsables')).toBeInTheDocument()
+        await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
+
+        expect(onSave).toHaveBeenCalledWith(
+            expect.any(String),
+            expect.objectContaining({ assigneeIds: [alice.id, bob.id, carol.id] })
+        )
+    })
+
+    it('leaves the task to nobody', async () => {
+        const user = userEvent.setup()
+        const onSave = vi.fn().mockResolvedValue(null)
+        render(<Dialog initial={task('Maquettes', { assignees: [alice, bob] })} onSave={onSave} />)
+
+        await user.click(screen.getByRole('button', { name: /2 responsables/ }))
+        await user.click(screen.getByRole('option', { name: /Personne/ }))
+        await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
+
+        expect(onSave).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ assigneeIds: [] }))
+    })
+
+    it('shows everyone in charge on the card', () => {
+        render(
+            <TaskBoard
+                tasks={[task('Maquettes', { assignees: [alice, bob, carol, user('dave')] })]}
+                archivedTasks={[]}
+                onStatusChange={vi.fn()}
+                onArchive={vi.fn()}
+                onRestore={vi.fn()}
+                onDeletePermanently={vi.fn()}
+                onOpenTask={vi.fn()}
+            />
+        )
+
+        expect(screen.getByText('alice, bob, carol, dave')).toBeInTheDocument()
+        expect(screen.getByText('+1')).toBeInTheDocument()
     })
 })
 

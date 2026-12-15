@@ -1,14 +1,14 @@
 import { useTranslation } from 'react-i18next'
 import { useCallback, useState } from 'react'
 import { anchoredStyle, useAnchoredMenu } from '../hooks/useAnchoredMenu'
+import AvatarStack from './AvatarStack'
 import UserAvatar from './UserAvatar'
 import type { Member } from '../types'
 
 /**
- * Who is in charge of a task, as a pill that is also the control that
- * changes it -- the same idea as the project status badge, so naming a
- * responsable no longer means opening a form and picking a line out of a
- * dropdown.
+ * Who is in charge of a task -- nobody, one person or several -- as a pill
+ * that is also the control that changes it. The menu ticks people on and
+ * off and stays open, so several can be picked in one go.
  *
  * @param props the team, the current choice, and what to do on a change
  */
@@ -21,10 +21,10 @@ export default function AssigneePicker({
 }: {
     /** The project's team, the people a task can be given to. */
     members: Member[]
-    /** The current responsable's id, or null for nobody. */
-    value: string | null
-    /** Called with the new responsable's id, or null to leave it to nobody. */
-    onChange: (assigneeId: string | null) => void | Promise<void>
+    /** The ids of the people in charge; empty for nobody. */
+    value: string[]
+    /** Called with the new list of ids, in the team's order. */
+    onChange: (assigneeIds: string[]) => void
     /** Greys the pill out. */
     disabled?: boolean
     /** Fills its row, for the create form, which wants a field that lines up with its other inputs. */
@@ -32,21 +32,13 @@ export default function AssigneePicker({
 }) {
     const { t } = useTranslation()
     const [open, setOpen] = useState(false)
-    const [saving, setSaving] = useState(false)
     const close = useCallback(() => setOpen(false), [])
     const { wrapper, trigger, position } = useAnchoredMenu({ open, onClose: close })
-    const current = members.find((m) => m.id === value) ?? null
+    const chosen = members.filter((m) => value.includes(m.id))
 
-    async function pick(next: string | null) {
-        setOpen(false)
-        if (next === value) return
-
-        setSaving(true)
-        try {
-            await onChange(next)
-        } finally {
-            setSaving(false)
-        }
+    function toggle(id: string) {
+        const next = value.includes(id) ? value.filter((v) => v !== id) : [...value, id]
+        onChange(members.filter((m) => next.includes(m.id)).map((m) => m.id))
     }
 
     return (
@@ -55,11 +47,11 @@ export default function AssigneePicker({
                 type="button"
                 ref={trigger}
                 onClick={() => setOpen((v) => !v)}
-                disabled={disabled || saving}
+                disabled={disabled}
                 className={`${
-                    fullWidth ? 'w-full h-9 justify-between px-2.5' : 'h-7 pl-1 pr-2.5'
+                    fullWidth ? 'w-full h-9 justify-between px-2.5' : 'h-7 pl-1 pr-2.5 max-w-full'
                 } flex items-center gap-1.5 rounded-full border text-xs font-medium transition disabled:opacity-60 ${
-                    current
+                    chosen.length > 0
                         ? 'border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100'
                         : 'border-dashed border-border-strong bg-surface-muted text-slate-500 hover:border-brand-500'
                 }`}
@@ -68,15 +60,22 @@ export default function AssigneePicker({
                 aria-expanded={open}
             >
                 <span className="flex items-center gap-1.5 min-w-0">
-                    {current ? (
-                        <>
-                            <UserAvatar user={current} size="sm" />
-                            <span className="truncate">{current.username}</span>
-                        </>
-                    ) : (
+                    {chosen.length === 0 && (
                         <>
                             <PersonIcon />
                             <span>{t('tasks.assignee.nobody')}</span>
+                        </>
+                    )}
+                    {chosen.length === 1 && (
+                        <>
+                            <UserAvatar user={chosen[0]} size="sm" />
+                            <span className="truncate">{chosen[0].username}</span>
+                        </>
+                    )}
+                    {chosen.length > 1 && (
+                        <>
+                            <AvatarStack users={chosen} />
+                            <span className="truncate">{t('tasks.assignee.count', { count: chosen.length })}</span>
                         </>
                     )}
                 </span>
@@ -86,10 +85,12 @@ export default function AssigneePicker({
             {open && position && (
                 <div
                     role="listbox"
+                    aria-multiselectable="true"
+                    aria-label={t('tasks.assignee.choose')}
                     style={anchoredStyle(position)}
                     className="overflow-y-auto bg-surface border border-border rounded-xl shadow-lg p-1.5 z-50 flex flex-col gap-1"
                 >
-                    <Option selected={value === null} onPick={() => pick(null)}>
+                    <Option selected={value.length === 0} onPick={() => onChange([])}>
                         <span className="flex items-center gap-2 text-xs text-slate-500">
                             <span className="w-6 h-6 rounded-full border border-dashed border-border-strong flex items-center justify-center">
                                 <PersonIcon />
@@ -99,20 +100,24 @@ export default function AssigneePicker({
                     </Option>
 
                     {members.map((member) => (
-                        <Option
-                            key={member.id}
-                            selected={member.id === value}
-                            onPick={() => pick(member.id)}
-                        >
+                        <Option key={member.id} selected={value.includes(member.id)} onPick={() => toggle(member.id)}>
                             <span className="flex items-center gap-2 min-w-0">
                                 <UserAvatar user={member} />
                                 <span className="text-xs text-slate-700 truncate">{member.username}</span>
                                 {member.suspended && (
-                                    <span className="text-[10px] text-red-500 shrink-0">suspendu</span>
+                                    <span className="text-[10px] text-red-500 shrink-0">{t('people.suspended')}</span>
                                 )}
                             </span>
                         </Option>
                     ))}
+
+                    <button
+                        type="button"
+                        onClick={close}
+                        className="mt-1 h-8 rounded-lg text-xs font-medium text-slate-600 hover:bg-surface-muted transition"
+                    >
+                        {t('tasks.assignee.done')}
+                    </button>
                 </div>
             )}
         </div>
@@ -139,7 +144,14 @@ function Option({
             }`}
         >
             {children}
-            {selected && <span className="text-xs text-slate-400 leading-none shrink-0">✓</span>}
+            <span
+                className={`w-4 h-4 rounded border shrink-0 flex items-center justify-center text-[10px] leading-none ${
+                    selected ? 'bg-brand-500 border-brand-500 text-white' : 'border-border-strong'
+                }`}
+                aria-hidden="true"
+            >
+                {selected ? '✓' : ''}
+            </span>
         </button>
     )
 }

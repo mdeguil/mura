@@ -151,7 +151,7 @@ describe('DeleteOwnAccountDialog', () => {
         expect(await screen.findByText('Refonte')).toBeInTheDocument()
         expect(screen.getByText(/revient à bob/)).toBeInTheDocument()
         expect(screen.getByText('Brouillon')).toBeInTheDocument()
-        expect(screen.getByText(/2 tâches qui t’étaient attribuées/)).toBeInTheDocument()
+        expect(screen.getByText(/2 tâches dont tu étais responsable/)).toBeInTheDocument()
         expect(screen.getByRole('button', { name: 'Supprimer définitivement mon compte' })).toBeDisabled()
     })
 

@@ -81,7 +81,7 @@ describe('initialPlanningMonth', () => {
 
 describe('taskPayload', () => {
     const alice = user('alice')
-    const base = task('Maquettes', { description: 'Accueil', assignee: alice, status: 'EN_COURS' })
+    const base = task('Maquettes', { description: 'Accueil', assignees: [alice], status: 'EN_COURS' })
 
     it('resends every field so nothing is dropped by a partial change', () => {
         expect(taskPayload(base)).toEqual({
@@ -91,7 +91,7 @@ describe('taskPayload', () => {
             priority: 'NORMALE',
             startDate: '2026-03-01',
             endDate: '2026-03-10',
-            assigneeId: alice.id,
+            assigneeIds: [alice.id],
         })
     })
 
@@ -104,10 +104,12 @@ describe('taskPayload', () => {
         })
     })
 
-    it('keeps the assignee through a status change and clears it only when asked', () => {
-        expect(taskPayload(base, { status: 'TERMINE' }).assigneeId).toBe(alice.id)
-        expect(taskPayload(base, { assigneeId: null }).assigneeId).toBeNull()
-        expect(taskPayload(task('Sans responsable')).assigneeId).toBeNull()
+    it('keeps the people in charge through a status change and changes them only when asked', () => {
+        const bob = user('bob')
+        expect(taskPayload(base, { status: 'TERMINE' }).assigneeIds).toEqual([alice.id])
+        expect(taskPayload(base, { assigneeIds: [] }).assigneeIds).toEqual([])
+        expect(taskPayload(base, { assigneeIds: [alice.id, bob.id] }).assigneeIds).toEqual([alice.id, bob.id])
+        expect(taskPayload(task('Sans responsable')).assigneeIds).toEqual([])
     })
 })
 
