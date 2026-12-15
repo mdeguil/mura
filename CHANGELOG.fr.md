@@ -4,6 +4,19 @@
 
 Chaque version de Mura, la plus récente en premier. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et les numéros suivent le [versionnage sémantique](https://semver.org/lang/fr/) : une nouvelle fonctionnalité fait monter le chiffre du milieu, une correction le dernier.
 
+## [1.4.0]
+
+### Modifié
+
+Mura s'utilise maintenant sur téléphone et sur tablette. Chaque page a été vérifiée à 320, 375 et 768 pixels de large, et aucune ne dépasse plus de l'écran.
+
+- L'en-tête d'un projet place ses boutons sous son nom au lieu de les pousser hors de l'écran.
+- Sur téléphone et tablette, le tableau des tâches montre une colonne à la fois, qu'on fait défiler sur le côté, l'archive en dernier, au lieu d'empiler les colonnes sur une page interminable. Les quatre colonnes côte à côte s'affichent à partir de 1024 pixels.
+- Le diagramme de Gantt défile sur le côté sur un écran étroit, les noms des tâches restant visibles, au lieu d'écraser les barres sur quelques pixels.
+- La navigation par mois et la légende du planning passent sur deux lignes quand il le faut.
+- La fenêtre d'une tâche et les formulaires de projet occupent tout l'écran d'un téléphone.
+- Les petits boutons des cartes de tâche sont plus grands au toucher, et les champs de saisie ne font plus zoomer l'iPhone.
+
 ## [1.3.0]
 
 ### Ajouté

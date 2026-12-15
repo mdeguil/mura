@@ -4,6 +4,19 @@
 
 Every version of Mura, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the numbers follow [Semantic Versioning](https://semver.org/): a new feature raises the middle number, a fix the last one.
 
+## [1.4.0]
+
+### Changed
+
+Mura is now usable on a phone and a tablet. Every page was checked at 320, 375 and 768 pixels wide, and none is wider than the screen any more.
+
+- The header of a project puts its buttons under its name instead of pushing them off the screen.
+- On a phone or a tablet, the task board shows one column at a time, swiped sideways, with the archive last, instead of one column under another down a very long page. Four columns side by side now start at 1024 pixels.
+- The Gantt chart scrolls sideways on a narrow screen, the task names staying in view, instead of squeezing the bars into a few pixels.
+- The month navigation and the legend of the planning go onto two lines when they need to.
+- The task dialog and the project forms take the whole screen of a phone.
+- Small buttons on the task cards are bigger to the touch, and form fields no longer make the iPhone zoom in.
+
 ## [1.3.0]
 
 ### Added
