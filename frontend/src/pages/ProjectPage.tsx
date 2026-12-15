@@ -8,6 +8,7 @@ import CreateTaskModal from '../components/CreateTaskModal'
 import EditProjectModal from '../components/EditProjectModal'
 import ErrorMessage from '../components/ErrorMessage'
 import LoadErrors from '../components/LoadErrors'
+import NotesPanel from '../components/NotesPanel'
 import PlanningPanel, { type PlanningView } from '../components/PlanningPanel'
 import ProjectHeader from '../components/ProjectHeader'
 import ProjectInfo from '../components/ProjectInfo'
@@ -21,19 +22,19 @@ import { apiErrorMessage } from '../utils/apiError'
 import { fileNameFrom, saveBlob } from '../utils/download'
 import { taskPayload, type TaskChanges } from '../utils/taskPayload'
 
-type ProjectTab = 'info' | 'planning' | 'tasks'
+type ProjectTab = 'info' | 'planning' | 'tasks' | 'notes'
 
-const TABS: { key: ProjectTab }[] = [{ key: 'info' }, { key: 'planning' }, { key: 'tasks' }]
+const TABS: { key: ProjectTab }[] = [{ key: 'info' }, { key: 'planning' }, { key: 'tasks' }, { key: 'notes' }]
 
 const DEFAULT_TAB: ProjectTab = 'info'
 
 const byStartDate = (a: Task, b: Task) => a.startDate.localeCompare(b.startDate)
 
 /**
- * A project's page, at /project/:id: its header, then the Infos, Planning
- * and Tâches tabs, the open one kept in the address. Someone only invited
- * gets the Infos tab, with the invitation to answer; the other two stay
- * locked.
+ * A project's page, at /project/:id: its header, then the Infos, Planning,
+ * Tâches and Notes tabs, the open one kept in the address. Someone only
+ * invited gets the Infos tab, with the invitation to answer; the others
+ * stay locked.
  */
 export default function ProjectPage() {
     const { t } = useTranslation()
@@ -224,7 +225,7 @@ export default function ProjectPage() {
                         {actionError && <ErrorMessage className="mt-4">{actionError}</ErrorMessage>}
                         <LoadErrors failures={loadErrors} className="mt-4" />
 
-                        <div className="mt-6 flex items-center gap-6 border-b border-border">
+                        <div className="mt-6 flex items-center gap-6 max-sm:gap-4 border-b border-border overflow-x-auto">
                             {TABS.map((tab) => {
                                 const locked = invitedOnly && tab.key !== 'info'
                                 return (
@@ -233,7 +234,7 @@ export default function ProjectPage() {
                                         onClick={() => !locked && selectTab(tab.key)}
                                         disabled={locked}
                                         title={locked ? t('projectPage.lockedTab') : undefined}
-                                        className={`pb-3 -mb-px text-sm font-medium border-b-2 transition ${
+                                        className={`shrink-0 pb-3 -mb-px text-sm font-medium border-b-2 transition ${
                                             locked
                                                 ? 'text-slate-300 border-transparent cursor-not-allowed'
                                                 : activeTab === tab.key
@@ -288,6 +289,8 @@ export default function ProjectPage() {
                                         onViewChange={setPlanningView}
                                         onOpenTask={(task) => setSelectedTaskId(task.id)}
                                     />
+                                ) : activeTab === 'notes' && id ? (
+                                    <NotesPanel projectId={id} />
                                 ) : (
                                     <>
                                         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">

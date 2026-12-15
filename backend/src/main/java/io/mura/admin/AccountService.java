@@ -10,6 +10,7 @@ import io.mura.member.AccountRole;
 import io.mura.member.User;
 import io.mura.member.UserRepository;
 import io.mura.member.dto.AccountResponse;
+import io.mura.note.AttachmentStorage;
 import io.mura.notification.NotificationService;
 import io.mura.notification.NotificationType;
 import io.mura.project.Project;
@@ -47,6 +48,7 @@ public class AccountService {
     private final TaskRepository taskRepository;
     private final NotificationService notificationService;
     private final PasswordEncoder passwordEncoder;
+    private final AttachmentStorage attachmentStorage;
 
     /**
      * Every account on the instance.
@@ -308,7 +310,7 @@ public class AccountService {
         List<UserGroup> groupsHoldingThem = ownedGroupsHolding(target, actorId);
 
         for (Project project : projectRepository.findAllByOwnerId(targetId)) {
-            successorFor(project, targetId).ifPresent(successor -> {
+            successorFor(project, targetId).ifPresentOrElse(successor -> {
                 successor.setRole(ProjectRole.OWNER);
                 project.setOwner(successor.getUser());
                 notificationService.notify(
@@ -318,7 +320,7 @@ public class AccountService {
                         target,
                         Texts.get(successor.getUser().getLocale(), "notification.ownershipTransferred")
                 );
-            });
+            }, () -> attachmentStorage.deleteProjectAfterCommit(project.getId())); // no one left: its files go too
         }
 
         theyBelongTo.forEach(project -> notificationService.notify(

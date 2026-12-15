@@ -12,3 +12,8 @@ springdoc:
 logging:
   level:
     io.mura: DEBUG
+
+mura:
+  uploads:
+    # Outside a container: next to where the backend runs, ignored by git.
+    dir: ${MURA_UPLOAD_DIR:uploads}

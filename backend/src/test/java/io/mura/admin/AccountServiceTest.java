@@ -7,6 +7,7 @@ import io.mura.group.UserGroup;
 import io.mura.group.UserGroupRepository;
 import io.mura.member.AccountRole;
 import io.mura.member.User;
+import io.mura.note.AttachmentStorage;
 import io.mura.member.UserRepository;
 import io.mura.member.dto.AccountResponse;
 import io.mura.notification.NotificationService;
@@ -59,6 +60,8 @@ class AccountServiceTest {
     private NotificationService notificationService;
     @Mock
     private PasswordEncoder passwordEncoder;
+    @Mock
+    private AttachmentStorage attachmentStorage;
     @InjectMocks
     private AccountService service;
 
@@ -232,6 +235,21 @@ class AccountServiceTest {
         assertThat(aliceMember.getRole()).isEqualTo(ProjectRole.OWNER);
         verify(notificationService).notify(alice, NotificationType.MEMBER_DELETED, shared, bob,
                 "Tu es maintenant propriétaire de ce projet.");
+        verify(attachmentStorage, never()).deleteProjectAfterCommit(any());
+        verify(userRepository).deleteAccountById(bob.getId());
+    }
+
+    @Test
+    void aProjectNoOneCanTakeOverGoesWithTheAccountAndItsFilesToo() {
+        Fixtures.suspended(bob);
+        Project alone = Fixtures.project("Solo", bob);
+        when(projectRepository.findAllByOwnerId(bob.getId())).thenReturn(List.of(alone));
+        when(projectMemberRepository.findAllForProject(alone.getId()))
+                .thenReturn(List.of(Fixtures.member(alone, bob, ProjectRole.OWNER)));
+
+        service.delete(admin.getId(), bob.getId());
+
+        verify(attachmentStorage).deleteProjectAfterCommit(alone.getId());
         verify(userRepository).deleteAccountById(bob.getId());
     }
 

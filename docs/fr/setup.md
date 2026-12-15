@@ -37,6 +37,7 @@ Le plus simple est `python3 scripts/configurer_env.py` (`py` sous Windows ; `scr
 | `MURA_URL` | L'adresse que les gens tapent, sans chemin à la fin : `https://mura.example.org`. Les liens des e-mails y mènent. Vide, c'est `http://localhost:5173`, qui ne convient qu'à un essai sur ta propre machine. |
 | `MURA_ADMIN_EMAIL` | Ton adresse. Une nouvelle instance n'a aucun compte ; celui créé avec cette adresse devient l'administrateur une fois son code saisi, tant que l'instance n'a pas d'administrateur. |
 | `MURA_REGISTRATION` | Qui peut créer un compte. `open` (par défaut) : n'importe qui. `invitation` : seulement les personnes invitées depuis *Administration > Invitations*, avec le lien reçu par e-mail, plus l'adresse de `MURA_ADMIN_EMAIL`. Voir [Inscription sur invitation](#inscription-sur-invitation). |
+| `MURA_PROJECT_STORAGE_MB` | Facultatif. Le poids total que peuvent atteindre les fichiers joints aux notes d'un projet, en mégaoctets ; 500 si vide. Un fichier fait au plus 10 Mo. Ils sont rangés dans le volume `uploads_data`, à sauvegarder avec la base ([backup.md](backup.md)). |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | Ton serveur SMTP. En général le port 587 avec `MAIL_STARTTLS=true`, ou le 465 avec `MAIL_SSL=true`. |
 | `MURA_MAIL_FROM` | L'expéditeur que les gens voient, par exemple `Mura <mura@example.org>`. La plupart des fournisseurs n'acceptent qu'une adresse d'un domaine pour lequel ils envoient. |
 | `VITE_LEGAL_*` | Qui gère l'instance et qui l'héberge, pour les *Mentions légales* et la politique de confidentialité. Exigé par la loi française dès que l'instance est ouverte à d'autres personnes ; peut rester vide pour une installation privée. |
@@ -129,7 +130,7 @@ cd backend
 SPRING_PROFILES_ACTIVE=dev JWT_SECRET=$(openssl rand -base64 48) mvn spring-boot:run
 ```
 
-Il attend PostgreSQL sur `localhost:5432` (base, utilisateur et mot de passe `mura` / `mura` / `changeme`, ou les variables `SPRING_DATASOURCE_*`) et un serveur SMTP sur `localhost:1025`, que le conteneur Mailpit fournit.
+Il attend PostgreSQL sur `localhost:5432` (base, utilisateur et mot de passe `mura` / `mura` / `changeme`, ou les variables `SPRING_DATASOURCE_*`) et un serveur SMTP sur `localhost:1025`, que le conteneur Mailpit fournit. Avec le profil `dev`, les fichiers joints aux notes vont dans `backend/uploads/` (ignoré par git), ou dans `MURA_UPLOAD_DIR`.
 
 ---
 

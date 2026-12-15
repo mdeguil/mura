@@ -13,6 +13,7 @@ import io.mura.member.ContactStatus;
 import io.mura.member.User;
 import io.mura.member.UserRepository;
 import io.mura.notification.Notification;
+import io.mura.note.ProjectNoteRepository;
 import io.mura.notification.NotificationRepository;
 import io.mura.notification.NotificationType;
 import io.mura.project.InvitationStatus;
@@ -58,6 +59,8 @@ class DataExportServiceTest {
     private ProjectInvitationRepository invitationRepository;
     @Mock
     private NotificationRepository notificationRepository;
+    @Mock
+    private ProjectNoteRepository noteRepository;
     @InjectMocks
     private DataExportService service;
 

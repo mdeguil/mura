@@ -5,6 +5,7 @@ import { initialPlanningMonth } from './planning'
 import { PROJECT_STATUS_LABELS, projectTypeLabel } from './projectMeta'
 import { byPriorityThenStart, NEXT_TASK_STATUS, TASK_STATUS_ICONS, TASK_STATUS_LABELS } from './taskMeta'
 import { fileNameFrom } from './download'
+import { fileProblem, formatBytes, MAX_FILE_BYTES } from './files'
 import { taskPayload } from './taskPayload'
 import { apiError, networkError, task, user } from '../test/fixtures'
 
@@ -159,5 +160,21 @@ describe('fileNameFrom', () => {
         expect(fileNameFrom('attachment; filename="plan.xlsx"', 'x')).toBe('plan.xlsx')
         expect(fileNameFrom(undefined, 'défaut.xlsx')).toBe('défaut.xlsx')
         expect(fileNameFrom('attachment', 'défaut.xlsx')).toBe('défaut.xlsx')
+    })
+})
+
+describe('note files', () => {
+    it('refuses what the server would refuse, before sending it', () => {
+        expect(fileProblem({ name: 'Photo.JPG', size: 10 })).toBeNull()
+        expect(fileProblem({ name: 'logo.svg', size: 10 })).toBe('badType')
+        expect(fileProblem({ name: 'page.png.html', size: 10 })).toBe('badType')
+        expect(fileProblem({ name: 'sans-extension', size: 10 })).toBe('badType')
+        expect(fileProblem({ name: 'gros.pdf', size: MAX_FILE_BYTES + 1 })).toBe('tooLarge')
+    })
+
+    it('writes sizes as people read them', () => {
+        expect(formatBytes(512)).toBe('512 o')
+        expect(formatBytes(1536)).toMatch(/^1,5\sKo$/)
+        expect(formatBytes(10 * 1024 * 1024)).toBe('10 Mo')
     })
 })
