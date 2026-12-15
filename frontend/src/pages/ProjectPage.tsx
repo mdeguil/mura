@@ -18,6 +18,7 @@ import { useProject } from '../hooks/useProject'
 import { useAuthStore } from '../store/authStore'
 import type { Project, ProjectStatus, Task, TaskStatus } from '../types'
 import { apiErrorMessage } from '../utils/apiError'
+import { fileNameFrom, saveBlob } from '../utils/download'
 import { taskPayload, type TaskChanges } from '../utils/taskPayload'
 
 type ProjectTab = 'info' | 'planning' | 'tasks'
@@ -59,6 +60,7 @@ export default function ProjectPage() {
 
     const [actionError, setActionError] = useState('')
     const [showCreateTask, setShowCreateTask] = useState(false)
+    const [exportingTasks, setExportingTasks] = useState(false)
     const [editingProject, setEditingProject] = useState(false)
     const [archiving, setArchiving] = useState(false)
     const [deletingTask, setDeletingTask] = useState<Task | null>(null)
@@ -118,6 +120,16 @@ export default function ProjectPage() {
             })
             setProject(data)
         }, t('projectPage.errors.projectStatus'))
+    }
+
+    async function handleExportTasks() {
+        setExportingTasks(true)
+        await attempt(async () => {
+            const response = await api.get<Blob>(`/projects/${id}/tasks/export`, { responseType: 'blob' })
+            const header = response.headers?.['content-disposition'] as string | undefined
+            saveBlob(response.data, fileNameFrom(header, `${project?.name ?? 'mura'}.xlsx`))
+        }, t('projectPage.errors.export'))
+        setExportingTasks(false)
     }
 
     function handleTaskCreated(task: Task) {
@@ -282,12 +294,22 @@ export default function ProjectPage() {
                                             <h2 className="text-sm font-semibold text-slate-800">
                                                 {t('projectPage.tasksCount', { count: tasks.length })}
                                             </h2>
-                                            <button
-                                                onClick={() => setShowCreateTask(true)}
-                                                className="h-8 px-3 rounded-lg bg-brand-gradient hover:opacity-90 text-white text-xs font-medium transition"
-                                            >
-                                                {t('projectPage.newTask')}
-                                            </button>
+                                            <div className="flex items-center gap-2">
+                                                <button
+                                                    onClick={() => void handleExportTasks()}
+                                                    disabled={exportingTasks}
+                                                    title={t('projectPage.exportHint')}
+                                                    className="h-8 px-3 rounded-lg border border-border-strong text-xs font-medium text-slate-600 hover:bg-surface-muted transition disabled:opacity-60"
+                                                >
+                                                    {exportingTasks ? t('projectPage.exporting') : t('projectPage.export')}
+                                                </button>
+                                                <button
+                                                    onClick={() => setShowCreateTask(true)}
+                                                    className="h-8 px-3 rounded-lg bg-brand-gradient hover:opacity-90 text-white text-xs font-medium transition"
+                                                >
+                                                    {t('projectPage.newTask')}
+                                                </button>
+                                            </div>
                                         </div>
                                         <TaskBoard
                                             tasks={tasks}

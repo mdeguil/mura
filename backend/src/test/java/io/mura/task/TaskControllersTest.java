@@ -27,6 +27,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class TaskControllersTest {
@@ -160,6 +162,33 @@ class TaskControllersTest {
             mvc.perform(withJson(put("/api/projects/{p}/tasks/{t}/subtasks/{s}", PROJECT, TASK, subtaskId), Map.of("name", "")))
                     .andExpect(status().isBadRequest());
             verifyNoInteractions(subtaskService);
+        }
+    }
+
+    @Nested
+    @ExtendWith(MockitoExtension.class)
+    class Export extends ControllerTestSupport {
+
+        @Mock
+        private TaskExportService exportService;
+
+        @BeforeEach
+        void setUp() {
+            mount(new TaskExportController(exportService));
+        }
+
+        @Test
+        void sendsTheWorkbookAsAnAttachment() throws Exception {
+            when(exportService.export(ME, PROJECT))
+                    .thenReturn(new TaskExportService.ExportFile("Refonte-tâches-2026-12-15.xlsx", new byte[] {1, 2, 3}));
+
+            mvc.perform(get("/api/projects/{p}/tasks/export", PROJECT))
+                    .andExpect(status().isOk())
+                    .andExpect(header().string("Content-Type", TaskExportController.XLSX.toString()))
+                    .andExpect(header().string("Content-Disposition", org.hamcrest.Matchers.startsWith("attachment;")))
+                    .andExpect(header().string("Content-Disposition",
+                            org.hamcrest.Matchers.containsString("filename*=UTF-8''Refonte-t%C3%A2ches-2026-12-15.xlsx")))
+                    .andExpect(content().bytes(new byte[] {1, 2, 3}));
         }
     }
 }
