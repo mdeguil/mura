@@ -13,7 +13,7 @@
 
     <groupId>io.mura</groupId>
     <artifactId>mura-backend</artifactId>
-    <version>1.2.0</version>
+    <version>1.3.0</version>
     <name>mura-backend</name>
     <description>Mura - Self-hosted project management backend</description>
 
@@ -77,6 +77,13 @@
             <artifactId>jjwt-jackson</artifactId>
             <version>0.12.5</version>
             <scope>runtime</scope>
+        </dependency>
+
+        <!-- Spreadsheet export (.xlsx) -->
+        <dependency>
+            <groupId>org.apache.poi</groupId>
+            <artifactId>poi-ooxml</artifactId>
+            <version>5.5.1</version>
         </dependency>
 
         <!-- Utilities -->

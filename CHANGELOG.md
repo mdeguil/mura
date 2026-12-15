@@ -4,6 +4,12 @@
 
 Every version of Mura, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the numbers follow [Semantic Versioning](https://semver.org/): a new feature raises the middle number, a fix the last one.
 
+## [1.3.0]
+
+### Added
+
+- An "Export (.xlsx)" button in the Tasks tab of a project downloads all its tasks, active and archived, as an Excel file, which Google Sheets and LibreOffice open as well. A first sheet lists each task with its status, priority, dates, people in charge, subtasks done, and when it was created, started and finished; a second sheet lists the subtasks. Headings and values are in the language of the person downloading it, with a filter on every column.
+
 ## [1.2.0]
 
 ### Added

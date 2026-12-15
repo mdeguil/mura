@@ -4,6 +4,12 @@
 
 Chaque version de Mura, la plus récente en premier. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et les numéros suivent le [versionnage sémantique](https://semver.org/lang/fr/) : une nouvelle fonctionnalité fait monter le chiffre du milieu, une correction le dernier.
 
+## [1.3.0]
+
+### Ajouté
+
+- Un bouton « Exporter (.xlsx) » dans l'onglet Tâches d'un projet télécharge toutes ses tâches, actives et archivées, dans un fichier Excel, qui s'ouvre aussi dans Google Sheets et LibreOffice. Une première feuille liste chaque tâche avec son statut, sa priorité, ses dates, ses responsables, ses sous-tâches faites, et ses dates de création, de démarrage et de fin ; une seconde feuille liste les sous-tâches. Les titres et les valeurs sont dans la langue de la personne qui télécharge, avec un filtre sur chaque colonne.
+
 ## [1.2.0]
 
 ### Ajouté
