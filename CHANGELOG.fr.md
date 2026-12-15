@@ -4,6 +4,20 @@
 
 Chaque version de Mura, la plus récente en premier. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et les numéros suivent le [versionnage sémantique](https://semver.org/lang/fr/) : une nouvelle fonctionnalité fait monter le chiffre du milieu, une correction le dernier.
 
+## [1.1.0]
+
+### Ajouté
+
+- Une priorité sur chaque tâche : Basse, Normale, Haute ou Urgente, Normale par défaut. On la choisit à la création et on la change depuis la fenêtre de la tâche ; chaque colonne du tableau montre d'abord les tâches les plus pressantes, et les cartes affichent toute priorité autre que Normale.
+- Le nom et la description d'une tâche se modifient après sa création, depuis sa fenêtre, avec son statut, sa priorité, ses dates et son responsable, le tout enregistré d'un coup.
+- Les sous-tâches se renomment (un clic dessus) et se réordonnent (en les faisant glisser par leur poignée, ou Espace puis les flèches au clavier).
+
+### Modifié
+
+- Une tâche peut passer de n'importe quel statut à n'importe quel autre, retour en arrière compris : une tâche terminée par erreur se rouvre. Chaque changement, en avant ou en arrière, figure dans l'historique de la tâche avec sa date et son heure. Une tâche ne peut toujours pas être terminée tant qu'une de ses sous-tâches reste ouverte.
+- Ajouter une sous-tâche à une tâche terminée, ou décocher l'une de ses sous-tâches, la fait repasser En cours, puisqu'elle n'est plus finie.
+- Le bouton de suppression d'une sous-tâche est toujours visible, pour être accessible sur un écran tactile.
+
 ## [1.0.1]
 
 La version en service avant l'ouverture de ce journal. Mura proposait alors :

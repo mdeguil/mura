@@ -4,6 +4,20 @@
 
 Every version of Mura, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the numbers follow [Semantic Versioning](https://semver.org/): a new feature raises the middle number, a fix the last one.
 
+## [1.1.0]
+
+### Added
+
+- A priority on every task: Low, Normal, High or Urgent, Normal by default. It is chosen when the task is created and changed from its dialog; each board column shows the most pressing tasks first, and the cards show any priority other than Normal.
+- A task's name and description can be changed after it is created, from its dialog, along with its status, priority, dates and person in charge, all saved together.
+- Subtasks can be renamed (click on one) and put in another order (drag it by its handle, or Space then the arrow keys).
+
+### Changed
+
+- A task can go from any status to any other, back included: a task marked done by mistake can be reopened. Every change, forwards or back, is listed in the task's history with its date and time. A task still cannot be marked done while one of its subtasks is open.
+- Adding a subtask to a done task, or unticking one of its subtasks, sends it back to In progress, since it is no longer finished.
+- The delete button of a subtask is always visible, so it can be reached on a touch screen.
+
 ## [1.0.1]
 
 The version in use before this changelog was started. Mura then offered:
