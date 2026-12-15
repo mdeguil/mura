@@ -15,7 +15,7 @@ import java.util.UUID;
  *
  * @param name up to 255 characters
  * @param description up to 2000 characters, or null
- * @param status where it stands now; it only moves one stage forward
+ * @param status where it stands now, any status, back included
  * @param priority how pressing it is
  * @param startDate its first day
  * @param endDate its last day

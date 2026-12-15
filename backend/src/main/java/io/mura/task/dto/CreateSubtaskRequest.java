@@ -4,7 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 /**
- * Adding a subtask to a task.
+ * Adding a subtask to a task, or renaming one.
  *
  * @param name up to 255 characters
  */
