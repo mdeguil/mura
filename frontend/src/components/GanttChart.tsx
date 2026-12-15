@@ -20,7 +20,11 @@ import type { Task } from '../types'
 import { TASK_STATUS_BAR_CLASSES, TASK_STATUS_LABELS, TASK_STATUSES } from '../utils/taskMeta'
 import { initialPlanningMonth } from '../utils/planning'
 
-const LABEL_WIDTH = 180
+/**
+ * The width of the column of task names: a CSS variable, set narrower on a
+ * phone, where the names would otherwise leave the bars no room.
+ */
+const LABEL_WIDTH = 'var(--gantt-label)'
 
 const LABEL_SEPARATOR = '1px 0 0 0 rgb(203 213 225), 6px 0 8px -6px rgb(15 23 42 / 0.18)'
 
@@ -86,10 +90,10 @@ export default function GanttChart({
 
     return (
         <div>
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mb-4">
                 <MonthNav month={month} onChange={setMonth} label={rangeLabel} />
 
-                <div className="flex items-center gap-4">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                     {TASK_STATUSES.map((status) => (
                         <div key={status} className="flex items-center gap-1.5">
                             <span className={`w-2.5 h-2.5 rounded-sm ${TASK_STATUS_BAR_CLASSES[status]}`} />
@@ -102,9 +106,13 @@ export default function GanttChart({
             {visibleTasks.length === 0 ? (
                 <p className="text-sm text-slate-500">{t('planning.ganttEmpty')}</p>
             ) : (
-                <div className="border border-border rounded-xl overflow-hidden">
+                <div className="border border-border rounded-xl overflow-x-auto overscroll-x-contain [--gantt-label:7.5rem] sm:[--gantt-label:180px]">
+                    <div className="min-w-[640px]">
                     <div className="flex bg-surface-muted">
-                        <div className="shrink-0" style={{ width: LABEL_WIDTH, boxShadow: LABEL_SEPARATOR }} />
+                        <div
+                            className="shrink-0 sticky left-0 z-20 bg-surface-muted"
+                            style={{ width: LABEL_WIDTH, boxShadow: LABEL_SEPARATOR }}
+                        />
                         <div className="relative flex-1">
                             <div className="relative h-6 border-b border-border">
                                 {monthSegments.map((segment) => (
@@ -186,7 +194,7 @@ export default function GanttChart({
                             return (
                                 <div key={task.id} className="flex items-center h-10 border-t border-border">
                                     <div
-                                        className="shrink-0 h-full bg-surface pr-3 text-sm leading-10 text-slate-700 truncate"
+                                        className="shrink-0 sticky left-0 z-20 h-full bg-surface px-2 sm:pl-0 sm:pr-3 text-xs sm:text-sm leading-10 sm:leading-10 text-slate-700 truncate"
                                         style={{ width: LABEL_WIDTH, boxShadow: LABEL_SEPARATOR }}
                                         title={task.name}
                                     >
@@ -212,6 +220,7 @@ export default function GanttChart({
                                 </div>
                             )
                         })}
+                    </div>
                     </div>
                 </div>
             )}
