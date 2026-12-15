@@ -22,7 +22,8 @@ import { projectGlassBackground } from '../utils/color'
 
 /**
  * The Tâches tab of a project: one column for the archived tasks, then one
- * per status, the most pressing tasks first, each card moving on to the
+ * per status -- side by side on a wide screen; on a phone or a tablet,
+ * swiped through, the archive last -- the most pressing tasks first, each card moving on to the
  * next status, being archived, restored or deleted for good.
  *
  * @param props the tasks and what to do on each action
@@ -53,8 +54,12 @@ export default function TaskBoard({
 }) {
     const { t } = useTranslation()
     return (
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-            <div className="bg-surface-muted border border-border rounded-xl p-3">
+        <div
+            className="flex gap-3 overflow-x-auto snap-x snap-mandatory overscroll-x-contain pb-2 lg:grid lg:grid-cols-4 lg:gap-4 lg:overflow-visible lg:pb-0"
+            role="group"
+            aria-label={t('board.label')}
+        >
+            <div className="order-last lg:order-none w-[85%] sm:w-72 shrink-0 snap-start lg:w-auto bg-surface-muted border border-border rounded-xl p-3">
                 <h3 className="text-xs font-medium text-slate-500 mb-3">
                     {t('board.archived', { count: archivedTasks.length })}
                 </h3>
@@ -92,7 +97,7 @@ export default function TaskBoard({
             {TASK_STATUSES.map((status) => {
                 const columnTasks = tasks.filter((t) => t.status === status).sort(byPriorityThenStart)
                 return (
-                    <div key={status} className="bg-surface-muted border border-border rounded-xl p-3">
+                    <div key={status} className="w-[85%] sm:w-72 shrink-0 snap-start lg:w-auto bg-surface-muted border border-border rounded-xl p-3">
                         <h3 className="text-xs font-medium text-slate-500 mb-3">
                             {t('board.column', { status: TASK_STATUS_LABELS[status], count: columnTasks.length })}
                         </h3>
@@ -153,7 +158,7 @@ export default function TaskBoard({
                                         >
                                             <button
                                                 onClick={() => onArchive(task.id)}
-                                                className="w-6 h-6 rounded-full flex items-center justify-center text-slate-400 hover:text-amber-600 transition text-xs leading-none"
+                                                className="w-8 h-8 lg:w-6 lg:h-6 rounded-full flex items-center justify-center text-slate-400 hover:text-amber-600 transition text-xs leading-none"
                                                 title={t('board.archive')}
                                                 aria-label={t('board.archiveTask')}
                                             >

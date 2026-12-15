@@ -67,7 +67,7 @@ export default function CreateTaskModal({
     }
 
     return (
-        <Modal labelledBy="create-task-title" onClose={onClose} size="sm" className="p-6">
+        <Modal labelledBy="create-task-title" onClose={onClose} size="sm" className="p-6 max-h-[calc(100dvh-2rem)] overflow-y-auto">
             <h2 id="create-task-title" className="text-base font-semibold text-slate-800 mb-4">{t('createTask.title')}</h2>
 
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">

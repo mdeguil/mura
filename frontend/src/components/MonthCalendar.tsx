@@ -111,10 +111,10 @@ export default function MonthCalendar({
 
     return (
         <div>
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mb-4">
                 <MonthNav month={month} onChange={setMonth} />
 
-                <div className="flex items-center gap-4">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                     {TASK_STATUSES.map((status) => (
                         <div key={status} className="flex items-center gap-1.5">
                             <span className={`w-2.5 h-2.5 rounded-sm ${TASK_STATUS_BAR_CLASSES[status]}`} />

@@ -7,6 +7,13 @@ const SIZES = {
     xl: 'max-w-2xl',
 } as const
 
+/**
+ * The big dialogs take the whole screen of a phone: framed in the middle of
+ * it, they would leave a margin of backdrop around a panel already too
+ * narrow for its content.
+ */
+const FULL_SCREEN_ON_PHONES: (keyof typeof SIZES)[] = ['xl']
+
 const openDialogs: symbol[] = []
 
 /**
@@ -63,14 +70,22 @@ export default function Modal({
     }, [opener])
 
     return (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+        <div
+            className={`fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 ${
+                FULL_SCREEN_ON_PHONES.includes(size) ? 'max-sm:p-0' : ''
+            }`}
+        >
             <div
                 ref={panel}
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby={labelledBy}
                 tabIndex={-1}
-                className={`bg-surface border border-border rounded-2xl w-full shadow-lg outline-none ${SIZES[size]} ${className}`}
+                className={`bg-surface border border-border rounded-2xl w-full shadow-lg outline-none ${SIZES[size]} ${className} ${
+                    FULL_SCREEN_ON_PHONES.includes(size)
+                        ? 'max-sm:h-[100dvh] max-sm:max-h-none max-sm:rounded-none max-sm:border-0'
+                        : ''
+                }`}
             >
                 {children}
             </div>
