@@ -37,6 +37,7 @@ Do this before the first `docker compose up`: the database is created at the fir
 | `MURA_URL` | The address people type, without a trailing path: `https://mura.example.org`. Links in e-mails point there. Empty means `http://localhost:5173`, which only suits a trial on your own machine. |
 | `MURA_ADMIN_EMAIL` | Your address. A new instance has no account; the one created with this address becomes the administrator once its code is entered, as long as the instance has no administrator. |
 | `MURA_REGISTRATION` | Who may create an account. `open` (the default): anyone. `invitation`: only the people invited from *Administration > Invitations*, with the link they receive by e-mail, plus the address in `MURA_ADMIN_EMAIL`. See [Sign-up by invitation](#sign-up-by-invitation). |
+| `MURA_PROJECT_STORAGE_MB` | Optional. How much the files attached to a project's notes may weigh in all, in megabytes; 500 when empty. One file is at most 10 MB. They are kept in the `uploads_data` volume, to back up with the database ([backup.md](backup.md)). |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | Your SMTP server. Usually port 587 with `MAIL_STARTTLS=true`, or 465 with `MAIL_SSL=true`. |
 | `MURA_MAIL_FROM` | The sender people see, for example `Mura <mura@example.org>`. Most providers only accept an address of a domain they send for. |
 | `VITE_LEGAL_*` | Who runs the instance and who hosts it, for the *Mentions légales* and the privacy policy. Required by French law as soon as the instance is open to other people; may stay empty for a private install. |
@@ -129,7 +130,7 @@ cd backend
 SPRING_PROFILES_ACTIVE=dev JWT_SECRET=$(openssl rand -base64 48) mvn spring-boot:run
 ```
 
-It expects PostgreSQL on `localhost:5432` (database, user and password `mura` / `mura` / `changeme`, or the `SPRING_DATASOURCE_*` variables) and an SMTP server on `localhost:1025`, which the Mailpit container provides.
+It expects PostgreSQL on `localhost:5432` (database, user and password `mura` / `mura` / `changeme`, or the `SPRING_DATASOURCE_*` variables) and an SMTP server on `localhost:1025`, which the Mailpit container provides. With the `dev` profile, the files attached to notes go to `backend/uploads/` (ignored by git), or to `MURA_UPLOAD_DIR`.
 
 ---
 

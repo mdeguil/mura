@@ -2,13 +2,14 @@
 
 [English](../en/backup.md) | **Français**
 
-Tout ce que les gens font dans Mura — comptes, projets, tâches, groupes, carnet — vit dans la base PostgreSQL, rangée dans le volume Docker `postgres_data`. Si le disque du serveur lâche, si quelqu'un lance `docker compose down -v` par erreur ou si une mise à jour tourne mal, sans sauvegarde, tout est perdu. Ce guide explique comment en faire, comment les restaurer, et comment mettre Mura à jour sans risque.
+Tout ce que les gens font dans Mura — comptes, projets, tâches, notes, groupes, carnet — vit dans la base PostgreSQL, rangée dans le volume Docker `postgres_data`. Les fichiers joints aux notes sont à part, dans le volume `uploads_data`. Si le disque du serveur lâche, si quelqu'un lance `docker compose down -v` par erreur ou si une mise à jour tourne mal, sans sauvegarde, tout est perdu. Ce guide explique comment en faire, comment les restaurer, et comment mettre Mura à jour sans risque.
 
 Les commandes se lancent depuis le dossier de Mura, celui qui contient `docker-compose.yml`.
 
 ## Ce qu'il faut garder
 
 - **La base de données** : c'est l'essentiel, et c'est l'objet de la suite.
+- **Les fichiers joints aux notes** (volume `uploads_data`) : images et documents. La base dit seulement où les trouver, donc sauvegarde les deux ensemble.
 - **Le fichier `.env`** : il contient le secret JWT, les mots de passe de la base et du serveur d'e-mails. Sans lui, une sauvegarde de la base reste lisible, mais il faudrait tout reconfigurer. Garde-le à part, à l'abri : quiconque le lit peut se connecter sous n'importe quel compte.
 
 Les certificats HTTPS (volume `caddy_data`) n'ont pas besoin d'être sauvegardés : Caddy en redemande s'ils disparaissent.
@@ -22,12 +23,18 @@ docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -
 
 Le fichier obtenu, par exemple `sauvegardes/mura-2026-11-05.dump`, contient toute la base. Mura peut continuer de tourner pendant la sauvegarde.
 
+Puis les fichiers joints aux notes, juste après, pour que les deux copies décrivent le même moment :
+
+```bash
+docker compose exec -T backend tar -C /data/uploads -czf - . > sauvegardes/mura-fichiers-$(date +%F).tar.gz
+```
+
 ## Sauvegarder tous les jours, automatiquement
 
 Sur un serveur Linux, une tâche `cron` s'en charge. Ouvre la table des tâches avec `crontab -e` et ajoute, en remplaçant `/srv/mura` par le dossier de Mura :
 
 ```
-30 3 * * * cd /srv/mura && docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > sauvegardes/mura-$(date +\%F).dump && find sauvegardes -name 'mura-*.dump' -mtime +14 -delete
+30 3 * * * cd /srv/mura && docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > sauvegardes/mura-$(date +\%F).dump && docker compose exec -T backend tar -C /data/uploads -czf - . > sauvegardes/mura-fichiers-$(date +\%F).tar.gz && find sauvegardes -name 'mura-*' -mtime +14 -delete
 ```
 
 Chaque nuit à 3 h 30, une sauvegarde est faite, et celles de plus de 14 jours sont effacées. Dans une ligne `cron`, le `%` doit s'écrire `\%`, d'où la différence avec la commande précédente.
@@ -48,6 +55,12 @@ La restauration remplace tout le contenu de la base par celui de la sauvegarde. 
 
    ```bash
    docker compose exec -T db sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --no-owner' < sauvegardes/mura-2026-11-05.dump
+   ```
+
+   Puis les fichiers du même jour. Le backend est arrêté : c'est un conteneur jetable de son image qui s'en charge, avec le même volume :
+
+   ```bash
+   docker compose run --rm --no-deps -T --entrypoint sh backend -c 'rm -rf /data/uploads/* && tar -C /data/uploads -xzf -' < sauvegardes/mura-fichiers-2026-11-05.tar.gz
    ```
 
 3. **Relance le backend** :

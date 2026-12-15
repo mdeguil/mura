@@ -2,13 +2,14 @@
 
 **English** | [Français](../fr/backup.md)
 
-Everything people do in Mura — accounts, projects, tasks, groups, contacts — lives in the PostgreSQL database, kept in the Docker volume `postgres_data`. If the server's disk fails, if someone runs `docker compose down -v` by mistake or if an update goes wrong, without a backup everything is lost. This guide explains how to make backups, how to restore them, and how to update Mura safely.
+Everything people do in Mura — accounts, projects, tasks, notes, groups, contacts — lives in the PostgreSQL database, kept in the Docker volume `postgres_data`. The files attached to notes are apart, in the volume `uploads_data`. If the server's disk fails, if someone runs `docker compose down -v` by mistake or if an update goes wrong, without a backup everything is lost. This guide explains how to make backups, how to restore them, and how to update Mura safely.
 
 The commands are run from Mura's folder, the one that holds `docker-compose.yml`.
 
 ## What to keep
 
 - **The database**: it is the essential, and the subject of what follows.
+- **The files attached to notes** (the `uploads_data` volume): pictures and documents. The database only says where to find them, so back both up together.
 - **The `.env` file**: it holds the JWT secret and the passwords of the database and of the mail server. Without it, a database backup stays readable, but everything would have to be set up again. Keep it apart, safe: anyone who reads it can sign in as any account.
 
 HTTPS certificates (the `caddy_data` volume) do not need to be backed up: Caddy asks for new ones if they disappear.
@@ -22,12 +23,18 @@ docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -
 
 The resulting file, for example `backups/mura-2026-11-05.dump`, holds the whole database. Mura can keep running during the backup.
 
+Then the files attached to notes, right after, so that both copies describe the same moment:
+
+```bash
+docker compose exec -T backend tar -C /data/uploads -czf - . > backups/mura-files-$(date +%F).tar.gz
+```
+
 ## Backing up every day, automatically
 
 On a Linux server, a `cron` job does it. Open the job table with `crontab -e` and add, replacing `/srv/mura` with Mura's folder:
 
 ```
-30 3 * * * cd /srv/mura && docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > backups/mura-$(date +\%F).dump && find backups -name 'mura-*.dump' -mtime +14 -delete
+30 3 * * * cd /srv/mura && docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > backups/mura-$(date +\%F).dump && docker compose exec -T backend tar -C /data/uploads -czf - . > backups/mura-files-$(date +\%F).tar.gz && find backups -name 'mura-*' -mtime +14 -delete
 ```
 
 Every night at 3:30, a backup is made, and those older than 14 days are deleted. In a `cron` line, the `%` has to be written `\%`, hence the difference with the previous command.
@@ -48,6 +55,12 @@ Restoring replaces the whole content of the database with that of the backup. Wh
 
    ```bash
    docker compose exec -T db sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --no-owner' < backups/mura-2026-11-05.dump
+   ```
+
+   Then the files of the same day. The backend is stopped, so a throwaway container of its image does it, with the same volume:
+
+   ```bash
+   docker compose run --rm --no-deps -T --entrypoint sh backend -c 'rm -rf /data/uploads/* && tar -C /data/uploads -xzf -' < backups/mura-files-2026-11-05.tar.gz
    ```
 
 3. **Start the backend again**:

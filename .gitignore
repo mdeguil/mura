@@ -5,6 +5,9 @@
 backups/
 sauvegardes/
 
+# ─── Files attached to notes, when the backend runs outside Docker ───
+backend/uploads/
+
 # ─── Java / Spring Boot ─────────────────────────────────
 target/
 *.class

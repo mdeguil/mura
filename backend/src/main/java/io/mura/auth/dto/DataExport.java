@@ -20,6 +20,8 @@ import java.util.UUID;
  * @param contactRequestsReceived the carnet requests other people sent them
  * @param invitations project invitations, received and sent
  * @param notifications what their bell holds
+ * @param notes the notes they wrote, text only: the files attached are
+ *        the project's, downloaded from the project
  */
 public record DataExport(
         Instant exportedAt,
@@ -30,7 +32,8 @@ public record DataExport(
         List<ContactEntry> carnet,
         List<ContactEntry> contactRequestsReceived,
         List<InvitationEntry> invitations,
-        List<NotificationEntry> notifications
+        List<NotificationEntry> notifications,
+        List<NoteEntry> notes
 ) {
     /**
      * The account. The password is not here, even hashed: it is not
@@ -161,5 +164,24 @@ public record DataExport(
             String message,
             boolean read,
             Instant createdAt
+    ) {}
+
+    /**
+     * A note the person wrote.
+     *
+     * @param project the name of its project
+     * @param title its title
+     * @param content its text, or null
+     * @param attachments how many files are attached to it
+     * @param createdAt when it was written
+     * @param updatedAt when it last changed
+     */
+    public record NoteEntry(
+            String project,
+            String title,
+            String content,
+            int attachments,
+            Instant createdAt,
+            Instant updatedAt
     ) {}
 }

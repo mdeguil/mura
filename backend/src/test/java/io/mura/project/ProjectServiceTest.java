@@ -7,6 +7,7 @@ import io.mura.group.UserGroupMemberRepository;
 import io.mura.group.UserGroupRepository;
 import io.mura.member.User;
 import io.mura.member.UserRepository;
+import io.mura.note.AttachmentStorage;
 import io.mura.notification.NotificationService;
 import io.mura.notification.NotificationType;
 import io.mura.project.dto.CreateProjectRequest;
@@ -65,6 +66,8 @@ class ProjectServiceTest {
     private UserGroupRepository groupRepository;
     @Mock
     private UserGroupMemberRepository groupMemberRepository;
+    @Mock
+    private AttachmentStorage attachmentStorage;
 
     private ProjectService service;
 
@@ -79,7 +82,7 @@ class ProjectServiceTest {
     void setUp() {
         service = new ProjectService(projectRepository, new ProjectAccessGuard(projectRepository, projectMemberRepository),
                 projectTypeService, projectMemberRepository, invitationRepository, userRepository, taskService,
-                invitationService, notificationService, groupRepository, groupMemberRepository);
+                invitationService, notificationService, groupRepository, groupMemberRepository, attachmentStorage);
         alice = Fixtures.user("alice");
         bob = Fixtures.user("bob");
         carol = Fixtures.user("carol");
@@ -214,6 +217,7 @@ class ProjectServiceTest {
             project.setArchived(true);
             service.delete(alice.getId(), project.getId());
             verify(projectRepository).delete(project);
+            verify(attachmentStorage).deleteProjectAfterCommit(project.getId());
         }
     }
 

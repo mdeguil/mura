@@ -6,6 +6,7 @@ import io.mura.group.UserGroupMemberRepository;
 import io.mura.group.UserGroupRepository;
 import io.mura.member.User;
 import io.mura.member.UserRepository;
+import io.mura.note.AttachmentStorage;
 import io.mura.notification.NotificationService;
 import io.mura.notification.NotificationType;
 import io.mura.project.dto.CreateProjectRequest;
@@ -48,6 +49,7 @@ public class ProjectService {
     private final NotificationService notificationService;
     private final UserGroupRepository groupRepository;
     private final UserGroupMemberRepository groupMemberRepository;
+    private final AttachmentStorage attachmentStorage;
 
     /**
      * The projects a person is on, each with its team, in two queries
@@ -218,7 +220,8 @@ public class ProjectService {
 
     /**
      * Deletes a project for good. Everything hanging off it goes with it --
-     * tasks, subtasks, status history, members, invitations -- which is why
+     * tasks, subtasks, status history, notes and their files, members,
+     * invitations -- which is why
      * it has to sit in the bin first.
      *
      * @param actorId the owner
@@ -238,6 +241,7 @@ public class ProjectService {
         }
 
         projectRepository.delete(project);
+        attachmentStorage.deleteProjectAfterCommit(projectId);
     }
 
     /**

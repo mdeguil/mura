@@ -6,6 +6,7 @@ import io.mura.group.UserGroupMemberRepository;
 import io.mura.member.ContactRepository;
 import io.mura.member.User;
 import io.mura.member.UserRepository;
+import io.mura.note.ProjectNoteRepository;
 import io.mura.notification.NotificationRepository;
 import io.mura.project.ProjectInvitationRepository;
 import io.mura.project.ProjectMemberRepository;
@@ -23,7 +24,8 @@ import java.util.UUID;
  * and the right to portability (RGPD, art. 15 and 20), without having to
  * ask anybody. Only what concerns them -- their own account, the projects
  * and groups they are in, the tasks in their charge, their carnet, their
- * invitations and notifications -- never other people's work.
+ * invitations and notifications, the notes they wrote -- never other
+ * people's work.
  */
 @Service
 @RequiredArgsConstructor
@@ -36,6 +38,7 @@ public class DataExportService {
     private final ContactRepository contactRepository;
     private final ProjectInvitationRepository invitationRepository;
     private final NotificationRepository notificationRepository;
+    private final ProjectNoteRepository noteRepository;
 
     /**
      * Gathers the person's data.
@@ -123,6 +126,15 @@ public class DataExportService {
                                 n.getMessage(),
                                 n.getReadAt() != null,
                                 n.getCreatedAt()))
+                        .toList(),
+                noteRepository.findAllWrittenBy(userId).stream()
+                        .map(n -> new DataExport.NoteEntry(
+                                n.getProject().getName(),
+                                n.getTitle(),
+                                n.getContent(),
+                                n.getAttachments().size(),
+                                n.getCreatedAt(),
+                                n.getUpdatedAt()))
                         .toList()
         );
     }

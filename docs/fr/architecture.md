@@ -18,11 +18,17 @@ Mura suit une architecture client/serveur classique, avec un frontend et un back
 
 Les paquets sont organisés **par fonctionnalité**, pas par couche :
 
-- `board/` — CRUD des tableaux, gestion des membres
-- `list/` — gestion et réordonnancement des listes
-- `card/` — cartes, étiquettes, membres, échéances
-- `member/` — profils des utilisateurs
-- `common/` — configuration JWT, sécurité, gestion des exceptions, entités de base
+- `auth/` — connexion, inscription, réglages du compte, export des données (RGPD)
+- `signup/` — invitations à créer un compte
+- `admin/` — comptes et groupes vus par un administrateur
+- `member/` — profils des utilisateurs, annuaire et carnet
+- `group/` — groupes de personnes, ajoutés d'un coup à un projet
+- `project/` — projets, membres, rôles et invitations, types de projet
+- `task/` — tâches, sous-tâches, responsables, priorités, export `.xlsx`
+- `note/` — notes d'un projet et fichiers joints
+- `notification/` — la cloche
+- `mail/` — e-mails, envoyés une fois la transaction validée
+- `common/` — configuration JWT, sécurité, gestion des exceptions, messages (fr/en)
 
 Chaque fonctionnalité contient : `Entity`, `Repository`, `Service`, `Controller`, `DTO`.
 
@@ -41,6 +47,12 @@ Authentification par JWT :
 2. Le frontend garde le JWT dans le localStorage via Zustand persist
 3. L'intercepteur Axios ajoute automatiquement `Authorization: Bearer <token>` à toutes les requêtes
 4. Une réponse 401 déclenche la déconnexion automatique et la redirection vers `/login`
+
+## Fichiers joints aux notes
+
+Les octets ne sont pas dans la base. `note/AttachmentStorage` les écrit sous `mura.uploads.dir` (`/data/uploads` dans Docker, volume `uploads_data`), un dossier par projet, chaque fichier nommé par une clé aléatoire : le nom d'origine n'est gardé que comme texte, jamais utilisé comme chemin. Le disque est tenu en phase avec la transaction à la main : un fichier écrit pour une transaction annulée est effacé, et un fichier ou le dossier d'un projet n'est effacé qu'une fois la suppression validée.
+
+Seules certaines extensions sont acceptées (images, PDF, Office et OpenDocument, texte, CSV, ZIP ; jamais SVG ni HTML), 10 Mo par fichier, `MURA_PROJECT_STORAGE_MB` par projet. Les téléchargements partent toujours en pièce jointe avec `X-Content-Type-Options: nosniff`, en `application/octet-stream` sauf pour les images ; la page affiche les images depuis des adresses `blob:`, que la CSP autorise.
 
 ## Migrations de la base
 
