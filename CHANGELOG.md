@@ -4,6 +4,19 @@
 
 Every version of Mura, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the numbers follow [Semantic Versioning](https://semver.org/): a new feature raises the middle number, a fix the last one.
 
+## [1.5.0]
+
+### Added
+
+- A **Notes** tab in each project. A note has a title, plain text and files: pictures are shown as thumbnails, other files (PDF, Word, Excel, PowerPoint, OpenDocument, text, CSV, ZIP) are listed to download. Files can be dropped on the note or picked, several at once; on a phone the picker also offers the camera. Every member of the project reads, writes and deletes notes, as with tasks.
+- A file weighs at most 10 MB, and a project's files at most 500 MB in all, which `MURA_PROJECT_STORAGE_MB` changes. SVG and HTML files are refused, and every file is downloaded rather than opened in the browser.
+- The data export of an account now holds the notes the person wrote.
+
+### Upgrading
+
+- The files are kept in a new Docker volume, `uploads_data`, created by `docker compose up -d`. **Back it up with the database**: [docs/en/backup.md](docs/en/backup.md) gives the commands, and the daily `cron` line there was updated.
+- nginx now takes request bodies up to 11 MB on `/api`: rebuild the frontend image (`docker compose up -d --build`, or pull the new images on Azure).
+
 ## [1.4.0]
 
 ### Changed

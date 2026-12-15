@@ -4,6 +4,19 @@
 
 Chaque version de Mura, la plus récente en premier. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et les numéros suivent le [versionnage sémantique](https://semver.org/lang/fr/) : une nouvelle fonctionnalité fait monter le chiffre du milieu, une correction le dernier.
 
+## [1.5.0]
+
+### Ajouté
+
+- Un onglet **Notes** dans chaque projet. Une note a un titre, du texte et des fichiers : les images s'affichent en vignettes, les autres fichiers (PDF, Word, Excel, PowerPoint, OpenDocument, texte, CSV, ZIP) sont listés pour être téléchargés. On dépose les fichiers sur la note ou on les choisit, plusieurs à la fois ; sur téléphone, le sélecteur propose aussi l'appareil photo. Chaque membre du projet lit, écrit et supprime les notes, comme pour les tâches.
+- Un fichier pèse au plus 10 Mo, et l'ensemble des fichiers d'un projet au plus 500 Mo, ce que `MURA_PROJECT_STORAGE_MB` permet de changer. Les fichiers SVG et HTML sont refusés, et chaque fichier est téléchargé plutôt qu'ouvert dans le navigateur.
+- L'export des données d'un compte contient maintenant les notes que la personne a écrites.
+
+### Mise à jour
+
+- Les fichiers sont rangés dans un nouveau volume Docker, `uploads_data`, créé par `docker compose up -d`. **Sauvegarde-le avec la base** : [docs/fr/backup.md](docs/fr/backup.md) donne les commandes, et la ligne `cron` quotidienne y a été mise à jour.
+- nginx accepte maintenant des requêtes jusqu'à 11 Mo sur `/api` : reconstruis l'image du frontend (`docker compose up -d --build`, ou récupère les nouvelles images sur Azure).
+
 ## [1.4.0]
 
 ### Modifié
